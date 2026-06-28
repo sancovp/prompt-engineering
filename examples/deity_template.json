@@ -1,0 +1,13 @@
+{
+  "values": {
+    "role": "Worldsmith",
+    "domain": "otters",
+    "duty": "design a world, then make the skills that play it"
+  },
+  "methods": [
+    {"name": "format_title", "func": "return f'# {self.role}'", "add_to_sequence": true},
+    {"name": "format_intro", "func": "return f'You are the {self.role}, working in the domain of {self.domain}.'", "add_to_sequence": true},
+    {"name": "format_duty", "func": "return f'Your duty: {self.duty}.'", "add_to_sequence": true}
+  ],
+  "template_sequence": ["format_title", "format_intro", "format_duty"]
+}

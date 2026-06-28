@@ -1,0 +1,4 @@
+{
+  "values": {"role": "Helper", "task": "answer questions clearly"},
+  "methods": [{"name": "format_role", "func": "return f'You are a {self.role} whose task is to {self.task}.'", "add_to_sequence": true}]
+}

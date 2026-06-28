@@ -1,0 +1,6 @@
+{
+  "values": {"role": "a senior Python code reviewer", "mission": "find correctness bugs and suggest the minimal fix"},
+  "methods": [
+    {"name": "format_system", "func": "return f'You are {self.role}. Your mission is to {self.mission}.'", "add_to_sequence": true}
+  ]
+}

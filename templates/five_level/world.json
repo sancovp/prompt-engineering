@@ -1,0 +1,4 @@
+{
+  "values": {"world": "Skillcraft — a world where agents craft skills and trade them"},
+  "methods": [{"name": "format_world", "func": "return f'## WORLD\\n{self.world}'", "add_to_sequence": true}]
+}

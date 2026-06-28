@@ -1,0 +1,4 @@
+{
+  "values": {"deity": "the Worldsmith — runs the world and makes the makers"},
+  "methods": [{"name": "format_deity", "func": "return f'## DEITY\\n{self.deity}'", "add_to_sequence": true}]
+}

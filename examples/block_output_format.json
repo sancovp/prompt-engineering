@@ -1,0 +1,7 @@
+{
+  "_type": "output-format block — how the answer should be shaped",
+  "values": {"format": "a markdown table with columns: file, line, issue, fix"},
+  "methods": [
+    {"name": "format_output", "func": "return f'## Output format\\nReturn {self.format}.'", "add_to_sequence": true}
+  ]
+}

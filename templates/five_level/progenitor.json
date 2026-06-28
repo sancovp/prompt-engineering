@@ -1,0 +1,4 @@
+{
+  "values": {"progenitor": "a Skill-Maker — makes the player skills"},
+  "methods": [{"name": "format_progenitor", "func": "return f'## PROGENITOR\\n{self.progenitor}'", "add_to_sequence": true}]
+}
