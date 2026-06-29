@@ -72,7 +72,7 @@ def render_file(path: Union[str, Path]) -> str:
 # To add a prompt template: create the folder + template.json + block payloads. Nothing else changes.
 
 def templates_root(base: Optional[Union[str, Path]] = None) -> Path:
-    return Path(base) if base else (Path(__file__).resolve().parent.parent / "templates")
+    return Path(base) if base else (Path(__file__).resolve().parent / "templates")
 
 
 def list_templates(base: Optional[Union[str, Path]] = None) -> List[str]:

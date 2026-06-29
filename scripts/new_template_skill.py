@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 ENGINE_LIB = Path(__file__).resolve().parent.parent / "prompt_engineering"
-TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
+TEMPLATES = Path(__file__).resolve().parent.parent / "prompt_engineering" / "templates"
 
 SKILL_MD = '''---
 name: {name}

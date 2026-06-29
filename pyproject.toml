@@ -18,5 +18,7 @@ dependencies = ["rulecatcher", "agent-skilltree>=0.2.1"]
 [tool.setuptools]
 packages = ["prompt_engineering"]
 
-# NOTE (P4/publish): templates/ and examples/ live at the repo root (read via __file__-relative paths),
-# so editable installs resolve them fine; a real wheel will need them declared as package-data.
+[tool.setuptools.package-data]
+# templates/ ship INSIDE the package (render_template reads them at runtime, so the wheel must carry them).
+# examples/ stay at the repo root — dev/test fixtures only, not needed in the wheel.
+prompt_engineering = ["templates/*/*.json"]
