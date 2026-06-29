@@ -7,9 +7,9 @@ Three layers, all stdlib except the optional `rulecatcher` dep behind the gate:
   - cognition                       : attention-chain / chain-of-reasoning / skill-chain as templates
   - gate (optional)                 : learned-grammar lint on the `rulecatcher` package
 
-ASPIRATIONAL (P1, see chaincompiler/REBUILD-SPEC.md): skillpack (write_skill/slugify/skill_markdown),
-learn / grammar_lines, and the persistent-scope gate get folded in here so accc/corcc/sccc import
-them DOWN from this package instead of UP from chaincompiler.
+P1 (see chaincompiler/REBUILD-SPEC.md) — now folded in so accc/corcc/sccc import DOWN from here:
+  - grammar  : the rulecatcher seam (learn / gate / grammar_lines / foreign_tokens), PERSISTENT scope
+  - skillpack: write_skill / slugify / skill_markdown  (D4: skilltree-aware placement is the next step)
 """
 
 from .prompt_engine import (
@@ -37,6 +37,12 @@ from .cognition import (
 )
 from .persona import make_persona, make_persona_file
 from .gate import gate
+# the rulecatcher seam (PERSISTENT, connection-based) — moved down from chaincompiler.bridge (§4).
+# NOTE: the persistent gate(connection, chain, *, scope) is intentionally NOT re-exported at top level
+# (it would clash with the ephemeral gate(text, exemplars) above) — use `prompt_engineering.grammar.gate`.
+from .grammar import learn, grammar_lines, foreign_tokens
+# the skill-packager — moved down from chaincompiler.skillpack (§7).
+from .skillpack import slugify, skill_markdown, write_skill
 
 __all__ = [
     # deterministic prompt engine
@@ -49,8 +55,10 @@ __all__ = [
     "render_attention_chain", "render_cor", "render_skillchain",
     # personas
     "make_persona", "make_persona_file",
-    # optional grammar gate
-    "gate",
+    # optional grammar gate (ephemeral) + the persistent rulecatcher seam (grammar.py)
+    "gate", "learn", "grammar_lines", "foreign_tokens",
+    # skill-packager
+    "slugify", "skill_markdown", "write_skill",
 ]
 
 __version__ = "0.1.0"
