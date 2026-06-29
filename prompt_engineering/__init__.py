@@ -41,8 +41,8 @@ from .gate import gate
 # NOTE: the persistent gate(connection, chain, *, scope) is intentionally NOT re-exported at top level
 # (it would clash with the ephemeral gate(text, exemplars) above) — use `prompt_engineering.grammar.gate`.
 from .grammar import learn, grammar_lines, foreign_tokens
-# the skill-packager — moved down from chaincompiler.skillpack (§7).
-from .skillpack import slugify, skill_markdown, write_skill
+# the skill-packager — moved down from chaincompiler.skillpack (§7); skilltree-aware (D4).
+from .skillpack import slugify, skill_markdown, write_skill, cohere_skills
 
 __all__ = [
     # deterministic prompt engine
@@ -57,8 +57,8 @@ __all__ = [
     "make_persona", "make_persona_file",
     # optional grammar gate (ephemeral) + the persistent rulecatcher seam (grammar.py)
     "gate", "learn", "grammar_lines", "foreign_tokens",
-    # skill-packager
-    "slugify", "skill_markdown", "write_skill",
+    # skill-packager (skilltree-aware, D4)
+    "slugify", "skill_markdown", "write_skill", "cohere_skills",
 ]
 
 __version__ = "0.1.0"
