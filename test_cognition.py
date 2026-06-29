@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent / "prompt_engineering"))
 from cognition import (  # noqa: E402
-    chain_notation, parse_chain, validate_chain,
+    chain_notation, parse_chain, validate_chain, cor_skeleton,
     render_attention_chain, render_cor, render_skillchain,
 )
 
@@ -24,6 +24,16 @@ def main():
     assert "## Chain of reasoning" in cor and "the single root cause" in cor
     assert "## Inner attention chain" in cor and "[Symptom] ⇒ [Repro]" in cor  # the AC is nested inside
     print("  CoR       chain-of-reasoning persona NESTS the attention chain ✓")
+
+    # §5 cue-aware CoR — cor_skeleton renders the fill-in skeleton; render_cor(cues=...) embeds it + a
+    # must-say directive (the CORCC feature, now a base primitive; corcc renders THROUGH cor_skeleton).
+    skel = cor_skeleton(["Symptom", "Repro", "RootCause"], {"Symptom": "what broke", "RootCause": "the cause"})
+    assert skel == "[Symptom: …what broke…] → [Repro: …Repro…] → [RootCause: …the cause…]"
+    cued = render_cor("Debugger", ["Symptom", "Repro"], "RootCause", "the fix",
+                      cues={"Symptom": "what broke", "Repro": "how to trigger", "RootCause": "the cause"})
+    assert "## Say it like this" in cued and "[Symptom: …what broke…]" in cued and "surface each move's cue" in cued
+    assert "Say it like this" not in render_cor("Debugger", ["Symptom", "Repro"], "RootCause", "the fix")
+    print("  cues      cue-aware CoR skeleton + directive (§5; corcc renders through cor_skeleton) ✓")
 
     # SC — a skill chain composes resolved steps toward a goal (was SCCC)
     sc = render_skillchain([("ac", "debug-focus"), ("cor", "Debugger"), ("skill", "write-patch")], "ShippedFix")

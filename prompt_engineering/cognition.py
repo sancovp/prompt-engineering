@@ -80,15 +80,40 @@ def attention_block_payload(foci: List[str], held: Optional[str] = None) -> dict
     }
 
 
-def cor_payload(name: str, foci: List[str], held: str, decision: str) -> dict:
+def cor_skeleton(moves: List[str], cues: Optional[dict] = None) -> str:
+    """The CORCC fill-in paragraph skeleton: `[move: …cue…] → …` (one clause per move). `cues` maps a
+    move name to its cue phrase (defaults to the move name). The SINGLE source of the skeleton format —
+    corcc renders through this (§5 convergence)."""
+    cue_for = cues or {}
+    return " → ".join(f"[{m}: …{cue_for.get(m, m)}…]" for m in moves)
+
+
+def cor_payload(name: str, foci: List[str], held: str, decision: str,
+                cues: Optional[dict] = None) -> dict:
     """A chain-of-reasoning persona. NESTS the attention chain (renders it on the primitive, embeds it)
-    = the CORCC-embeds-ACCC composition, done as block-nesting."""
+    = the CORCC-embeds-ACCC composition, done as block-nesting.
+
+    §5 feature parity (ported from corcc.paragraph): if `cues` is given — a phrase per move, either a
+    list aligned to `foci + [held]` or a `{move: cue}` dict — the payload ALSO renders the CORCC fill-in
+    SKELETON (`[move: …cue…] → …`) and a must-say directive, so a move only 'counts' when its cue phrase
+    surfaces. `cues=None` keeps the original behavior exactly (the skeleton/directive blocks render empty
+    and the engine drops them)."""
     inner = render(attention_block_payload(foci, held))   # nest: render the AC, embed as a value
+    moves = list(foci) + [held]
+    skeleton = directive = ""
+    if cues:
+        cue_for = cues if isinstance(cues, dict) else dict(zip(moves, cues))
+        skeleton = cor_skeleton(moves, cue_for)
+        directive = (f"Say ONE paragraph that, in order, works {len(foci)} moves "
+                     f"({', '.join(foci)}) and converges on {held}; surface each move's cue.")
     return {
-        "values": {"name": name, "chain": chain_notation(foci, held), "decision": decision, "inner": inner},
+        "values": {"name": name, "chain": chain_notation(foci, held), "decision": decision,
+                   "inner": inner, "skeleton": skeleton, "directive": directive},
         "methods": [
             {"name": "format_head", "func": "return f'# Persona: {self.name}'", "add_to_sequence": True},
             {"name": "format_outer", "func": "return '## Chain of reasoning (SAY this — a paragraph that ends in a decision)\\n```rune\\n' + self.chain + '\\n```\\nWork the moves in order; converge on: ' + self.decision + '.'", "add_to_sequence": True},
+            {"name": "format_skeleton", "func": "return ('## Say it like this (fill in each cue)\\n' + self.skeleton) if self.skeleton else ''", "add_to_sequence": True},
+            {"name": "format_directive", "func": "return self.directive if self.directive else ''", "add_to_sequence": True},
             {"name": "format_inner", "func": "return '## Inner attention chain (use silently to generate the above)\\n' + self.inner", "add_to_sequence": True},
         ],
     }
@@ -111,8 +136,8 @@ def render_attention_chain(foci, held=None):
     return render(attention_block_payload(foci, held))
 
 
-def render_cor(name, foci, held, decision):
-    return render(cor_payload(name, foci, held, decision))
+def render_cor(name, foci, held, decision, cues=None):
+    return render(cor_payload(name, foci, held, decision, cues=cues))
 
 
 def render_skillchain(steps, goal):

@@ -29,6 +29,7 @@ from .cognition import (
     parse_chain,
     validate_chain,
     attention_block_payload,
+    cor_skeleton,
     cor_payload,
     skillchain_payload,
     render_attention_chain,
@@ -51,7 +52,7 @@ __all__ = [
     "TemplateAttributeMixin", "TemplateMethodMixin",
     # cognition chains
     "chain_notation", "parse_chain", "validate_chain",
-    "attention_block_payload", "cor_payload", "skillchain_payload",
+    "attention_block_payload", "cor_skeleton", "cor_payload", "skillchain_payload",
     "render_attention_chain", "render_cor", "render_skillchain",
     # personas
     "make_persona", "make_persona_file",
