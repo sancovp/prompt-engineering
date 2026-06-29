@@ -3,7 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "prompt-engineering"
+# PyPI dist name — bare `prompt-engineering` is taken, so use the `agent-` prefix (mirrors agent-skilltree).
+# Import name stays `prompt_engineering` (see [tool.setuptools] packages below).
+name = "agent-prompt-engineering"
 version = "0.1.0"
 description = "Deterministic data->prompt builder + cognition chains + optional grammar gate — the shared base of the chaincompiler ecosystem."
 readme = "SKILL.md"
