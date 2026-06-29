@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE / "lib"))
+sys.path.insert(0, str(HERE / "prompt_engineering"))
 from persona import make_persona, make_persona_file  # noqa: E402
 
 

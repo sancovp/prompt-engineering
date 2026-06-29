@@ -19,11 +19,11 @@ the same way each time.
 
 There is **no baked-in structure and no "levels."** You bring your own via blocks and templates.
 
-## Use it (the top-level functions, in `lib/prompt_engine.py`)
+## Use it (the package `prompt_engineering`)
 
 ```python
-import sys; sys.path.insert(0, "lib")          # or use ${CLAUDE_SKILL_DIR}/lib
-from prompt_engine import render, render_template, list_templates
+# pip install -e .  (or add this skill dir to sys.path for in-place use)
+from prompt_engineering import render, render_template, list_templates
 
 # 1) render a single block from a payload
 render({
@@ -58,19 +58,19 @@ Create the folder, write `template.json`, drop in the block payloads. Nothing in
 
 ## Resource files (referenced by relative path)
 
-- `lib/prompt_engine.py` — the API: `render`, `render_file`, `list_templates`, `load_template`,
+- `prompt_engineering/prompt_engine.py` — the API: `render`, `render_file`, `list_templates`, `load_template`,
   `render_template`, `render_template_blocks`
-- `lib/template_mixins.py` — the engine internals (add attributes/methods from data; run a sequence)
+- `prompt_engineering/template_mixins.py` — the engine internals (add attributes/methods from data; run a sequence)
 - `examples/` — single-block payloads for different **prompt block types** (system, persona, rules,
   few-shot, constraints, output-format) and full personas — read these to learn the block format
 - `templates/five_level/` — the 5-level model **as a prompt template** (an example, not a default)
 - `templates/simple_agent/` — a one-block template (proves the add-by-folder mechanic)
-- `lib/cognition.py` — the cognition-chain stack (attention chain / chain-of-reasoning / skill chain) on
+- `prompt_engineering/cognition.py` — the cognition-chain stack (attention chain / chain-of-reasoning / skill chain) on
   the engine, + `validate_chain` (a shallow no-dep broken-detector)
-- `lib/gate.py` — the REAL gate: `gate(text, exemplars)` LEARNS the grammar from exemplar chains (you don't
+- `prompt_engineering/gate.py` — the REAL gate: `gate(text, exemplars)` LEARNS the grammar from exemplar chains (you don't
   hand-write the error rules) → violations + fixes + the `orthogonal`/`syntax_break` (steerable/fatal) verdict
-- `lib/rulecatcher/` — **vendored** (zero-dep) grammar learner/linter the gate runs on; ships with the skill
-- `lib/persona.py` — `make_persona(spec)` / `make_persona_file(path)`: generate a full persona prompt
+- **`rulecatcher`** — the grammar learner/linter the gate runs on; now an installed dependency (D3, un-vendored)
+- `prompt_engineering/persona.py` — `make_persona(spec)` / `make_persona_file(path)`: generate a full persona prompt
   (block types + a cognition DSL block) from a small spec
 - `examples/persona_*.json` — example persona systems (debugger, socratic, code-reviewer) with reasoning DSLs
 - `scripts/make_prompt.py` — render a block/template from the command line
@@ -80,21 +80,19 @@ Create the folder, write `template.json`, drop in the block payloads. Nothing in
 
 ## Cognition chains & personas (the ACCC/CORCC/SCCC stack, rebuilt right)
 
-`lib/cognition.py` is the clean version of the old `*CC` "compiler-compilers": an **attention chain**, a
+`prompt_engineering/cognition.py` is the clean version of the old `*CC` "compiler-compilers": an **attention chain**, a
 **chain-of-reasoning**, and a **skill chain** are just prompt templates composed on this engine (a CoR
 *nests* an AC = block-nesting). **Rendering never touches a grammar engine or a DB.**
 
-The **gate is a separate, optional layer** (`lib/gate.py`, on **vendored `lib/rulecatcher/`**). You don't
+The **gate is a separate, optional layer** (`prompt_engineering/gate.py`, on the **`rulecatcher`** package). You don't
 hand-write the error rules: `gate(text, exemplars)` LEARNS the grammar from the template's exemplar chains
 (`next_kind` = shape, `next_token` = vocabulary), then lints a candidate → violations + fixes + the
 `orthogonal` (in the language, wrong slot → **steerable**) vs `syntax_break` (foreign → **fatal**) verdict.
-rulecatcher is vendored (zero-dep), so the real gate runs everywhere, including the container.
+`rulecatcher` is an installed dependency (D3), so the real gate runs everywhere it's installed.
 (`validate_chain` remains a shallow no-dep fallback.)
 
 ```python
-from lib.cognition import render_cor
-from lib.gate import gate
-from lib.persona import make_persona
+from prompt_engineering import render_cor, gate, make_persona
 
 render_cor("Debugger", ["Symptom", "Repro", "Hypothesis"], "Localize", "the root cause")  # a CoR persona
 gate("[Goal] ⇒ [Repro] ⇒ |Localize|",                                                     # learn from exemplars, then lint:

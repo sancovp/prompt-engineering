@@ -1,5 +1,5 @@
 """
-gate.py — the REAL grammar gate, on vendored rulecatcher (zero-dep, shipped in lib/rulecatcher/).
+gate.py — the REAL grammar gate, on the `rulecatcher` package (an installed dependency, D3).
 
 This is the rule-learner's intent done right: you DON'T hand-write the error rules. You give the template's
 EXEMPLAR chains; rulecatcher LEARNS the grammar (transition rules: next_kind = shape, next_token =
@@ -10,14 +10,8 @@ vocabulary); then `gate()` lints a candidate and returns:
 
 That verdict is the steerable-vs-fatal gate genus (CSGN's CHECK), which the hand-rolled validate_chain
 can't produce. Rendering never imports this; the gate is an optional layer. Falls back to the shallow
-validate_chain only if the vendored engine is somehow unavailable.
+validate_chain only if `rulecatcher` is somehow unavailable.
 """
-
-import sys
-from pathlib import Path
-
-# make the vendored rulecatcher importable whether gate.py is loaded as a package or standalone
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 _RC_OK = True
 try:

@@ -5,7 +5,7 @@ from the template (catches broken/off-vocab chains deterministically)."""
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / "lib"))
+sys.path.insert(0, str(Path(__file__).parent / "prompt_engineering"))
 from cognition import (  # noqa: E402
     chain_notation, parse_chain, validate_chain,
     render_attention_chain, render_cor, render_skillchain,

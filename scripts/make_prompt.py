@@ -10,7 +10,7 @@ import argparse
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "prompt_engineering"))
 from prompt_engine import render_file, render_template, render_template_blocks, list_templates  # noqa: E402
 
 

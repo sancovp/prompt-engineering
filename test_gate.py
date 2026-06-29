@@ -4,7 +4,7 @@ lint a candidate → violations + fixes + the steerable/fatal verdict. NO API.""
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).parent / "lib"))
+sys.path.insert(0, str(Path(__file__).parent / "prompt_engineering"))
 from gate import gate  # noqa: E402
 
 # exemplar debug attention-chains — the grammar is LEARNED from these (not hand-written)

@@ -17,7 +17,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ENGINE_LIB = Path(__file__).resolve().parent.parent / "lib"
+ENGINE_LIB = Path(__file__).resolve().parent.parent / "prompt_engineering"
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
 
 SKILL_MD = '''---

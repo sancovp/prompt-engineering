@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prompt-engineering"
+version = "0.1.0"
+description = "Deterministic data->prompt builder + cognition chains + optional grammar gate — the shared base of the chaincompiler ecosystem."
+readme = "SKILL.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+# The grammar gate (gate.py) runs on the rulecatcher package; the deterministic engine itself is stdlib-only.
+dependencies = ["rulecatcher"]
+
+[tool.setuptools]
+packages = ["prompt_engineering"]
+
+# NOTE (P4/publish): templates/ and examples/ live at the repo root (read via __file__-relative paths),
+# so editable installs resolve them fine; a real wheel will need them declared as package-data.

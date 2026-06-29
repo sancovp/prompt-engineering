@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).parent
-sys.path.insert(0, str(HERE / "lib"))
+sys.path.insert(0, str(HERE / "prompt_engineering"))
 sys.path.insert(0, str(HERE / "scripts"))
 from prompt_engine import (  # noqa: E402
     render, render_file, list_templates, render_template, render_template_blocks,
@@ -61,7 +61,7 @@ def main():
     tmp = tempfile.mkdtemp()
     skill_dir = Path(scaffold_skill("my-reviewer", tmp, from_template="persona"))
     assert (skill_dir / "SKILL.md").exists()
-    assert (skill_dir / "lib" / "prompt_engine.py").exists()
+    assert (skill_dir / "lib" / "prompt_engine.py").exists()   # generated skills keep a self-contained lib/
     assert (skill_dir / "templates" / "my-reviewer" / "template.json").exists()
     # the generated package's template renders (point the engine at the generated templates dir)
     gen_prompt = render_template("my-reviewer", base=skill_dir / "templates")
