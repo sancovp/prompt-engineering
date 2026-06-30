@@ -12,13 +12,15 @@ roll-up the PersonaGenerator (§4.2) subclasses and that meta-APE (§4.4) turns 
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict, List, Sequence, Tuple, Union
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
+
+from pydantic import Field
 
 try:
-    from .blocks import MetaStack, RenderablePiece, prompt as _prompt
+    from .blocks import MetaStack, RenderablePiece, Heading, Text, prompt as _prompt
     from .cognition import AttentionChain, ChainOfReasoning, SkillChain
 except ImportError:  # standalone
-    from blocks import MetaStack, RenderablePiece, prompt as _prompt
+    from blocks import MetaStack, RenderablePiece, Heading, Text, prompt as _prompt
     from cognition import AttentionChain, ChainOfReasoning, SkillChain
 
 
@@ -75,4 +77,73 @@ def big_generator(sequence: Sequence[ChainEntry] = (), *, separator: str = "\n\n
     return BigGenerator(sequence, separator=separator)
 
 
-__all__ = ["BigGenerator", "big_generator", "chain_block", "CHAIN_TYPES", "ChainEntry"]
+# ── the persona generator (§4.2): subclass(BigGenerator) + a system-prompt name + a ROLE-intro block ──
+class XmlRole(RenderablePiece):
+    """The DEFAULT ROLE-intro block: an XML `<role>` element that WRAPS the persona body. A RenderablePiece
+    (so the whole persona is still a MetaStack of blocks), it carries the system-prompt name + named fields
+    (mission / law / …) and nests the chain blocks inside the element."""
+    name: str
+    description: Optional[str] = None
+    fields: Dict[str, str] = Field(default_factory=dict)   # mission, law, voice, …
+    inner: List[RenderablePiece] = Field(default_factory=list)
+    separator: str = "\n\n"
+
+    def render(self) -> str:
+        head = [f'<role name="{self.name}">']
+        if self.description:
+            head.append(f"  <description>{self.description}</description>")
+        for k, v in self.fields.items():
+            head.append(f"  <{k}>{v}</{k}>")
+        body = self.separator.join(p.render() for p in self.inner if p.render())
+        return "\n".join(head) + (("\n\n" + body) if body else "") + "\n</role>"
+
+
+class PersonaGenerator(BigGenerator):
+    """Persona prompt generator (§4.2): a `BigGenerator` subclass + a required system-prompt `name` + a
+    ROLE-intro block. Two modes:
+      - 'xml' (DEFAULT) → an XML `<role name=…>` element (with mission/law/… fields) WRAPPING the chains.
+      - 'markdown'      → a `# {name}` heading + a `You are …` role line, THEN the chains.
+    """
+
+    def __init__(self, name: str, sequence: Sequence[ChainEntry] = (), *, role: Optional[str] = None,
+                 fields: Optional[Dict[str, str]] = None, mode: str = "xml", separator: str = "\n\n"):
+        super().__init__(sequence, separator=separator)
+        self.name = name
+        self.role = role
+        self.fields: Dict[str, str] = dict(fields or {})
+        if mode not in ("xml", "markdown"):
+            raise ValueError(f"mode must be 'xml' or 'markdown', got {mode!r}")
+        self.mode = mode
+
+    def chain_blocks(self) -> List[RenderablePiece]:
+        """Just the AC/CoR/SC chain blocks (the BigGenerator body)."""
+        return [chain_block(e) for e in self.sequence]
+
+    def blocks(self) -> List[RenderablePiece]:
+        chains = self.chain_blocks()
+        if self.mode == "xml":
+            return [XmlRole(name=self.name, description=self.role, fields=self.fields,
+                            inner=chains, separator=self.separator)]
+        # markdown mode — the # heading + role line, then the chains (a flat MetaStack of blocks)
+        intro: List[RenderablePiece] = [Heading(text=self.name, level=1)]
+        if self.role:
+            line = f"You are {self.role}."
+            if self.fields.get("mission"):
+                line += f" Your mission is to {self.fields['mission']}."
+            intro.append(Text(text=line))
+        extra = [f"- **{k}**: {v}" for k, v in self.fields.items() if k != "mission"]
+        if extra:
+            intro.append(Text(text="\n".join(extra)))
+        return intro + chains
+
+
+def persona_generator(name: str, sequence: Sequence[ChainEntry] = (), *, role: Optional[str] = None,
+                      fields: Optional[Dict[str, str]] = None, mode: str = "xml",
+                      separator: str = "\n\n") -> PersonaGenerator:
+    """Return ONE callable that renders a named persona (ROLE-intro block + AC/CoR/SC chains). `mode='xml'`
+    (default) wraps in an `<role>` element; `mode='markdown'` uses a `# {name}` heading + role line."""
+    return PersonaGenerator(name, sequence, role=role, fields=fields, mode=mode, separator=separator)
+
+
+__all__ = ["BigGenerator", "big_generator", "chain_block", "CHAIN_TYPES", "ChainEntry",
+           "XmlRole", "PersonaGenerator", "persona_generator"]
