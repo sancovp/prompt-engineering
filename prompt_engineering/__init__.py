@@ -35,6 +35,8 @@ from .cognition import (
 )
 # ── personas ────────────────────────────────────────────────────────────────────────────────────────
 from .persona import make_persona, make_persona_file
+# ── the capstone BIG GENERATOR (§4.1): roll the per-chain-type generators into ONE callable ───────────
+from .generator import BigGenerator, big_generator, chain_block, CHAIN_TYPES
 # ── the optional grammar gate (ephemeral) + the persistent rulecatcher seam (grammar.py) ─────────────
 # NOTE: the persistent gate(connection, chain, *, scope) is intentionally NOT re-exported at top level
 # (it would clash with the ephemeral gate(text, exemplars)) — use `prompt_engineering.grammar.gate`.
@@ -60,6 +62,8 @@ __all__ = [
     "render_attention_chain", "render_cor", "render_skillchain",
     # personas
     "make_persona", "make_persona_file",
+    # capstone big generator (§4.1)
+    "BigGenerator", "big_generator", "chain_block", "CHAIN_TYPES",
     # grammar gate (ephemeral) + the persistent rulecatcher seam (grammar.py)
     "gate", "learn", "grammar_lines", "foreign_tokens",
     # skill packager
