@@ -1,7 +1,8 @@
 {
-  "_type": "constraints block — guardrails",
-  "values": {"max_words": 120, "forbidden": "marketing fluff and hedging"},
-  "methods": [
-    {"name": "format_constraints", "func": "return f'## Constraints\\n- Stay under {self.max_words} words.\\n- No {self.forbidden}.'", "add_to_sequence": true}
+  "type": "BulletList",
+  "title": "Constraints",
+  "items": [
+    "Stay under 120 words.",
+    "No marketing fluff and hedging."
   ]
 }

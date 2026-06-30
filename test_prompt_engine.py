@@ -52,10 +52,14 @@ def main():
     assert "Ada" in persona
     print("  persona         system+persona+rules+output → one persona prompt ✓")
 
-    # 6. ENGINE — arbitrary structure (no levels) + methods computing over attributes
-    assert render({"values": {"x": "hi"}, "methods": [{"name": "format_x", "func": "return self.x.upper()", "add_to_sequence": True}]}) == "HI"
-    assert render({"values": {"a": 2, "b": 3}, "methods": [{"name": "format_sum", "func": "return f'sum={self.a + self.b}'", "add_to_sequence": True}]}) == "sum=5"
-    print("  engine          arbitrary structure + methods-over-attributes ✓")
+    # 6. ENGINE — declarative blocks render deterministically (NO exec); a prompt IS a MetaStack of pieces
+    from blocks import Role, BulletList, prompt as make_prompt, render_prompt
+    from pydantic_stack_core import MetaStack
+    assert render({"type": "Template", "template": "{x}!", "values": {"x": "hi"}}) == "hi!"
+    composed = render_prompt(Role(role="a helper"), BulletList(title="Rules", items=["Be terse."]))
+    assert composed == "You are a helper.\n\n## Rules\n- Be terse.", composed
+    assert isinstance(make_prompt(Role(role="a helper")), MetaStack)   # every prompt IS a MetaStack
+    print("  engine          declarative blocks → MetaStack of RenderablePieces (no exec) ✓")
 
     # 7. SKILL GENERATOR — a prompt template scaffolds its OWN skill package
     tmp = tempfile.mkdtemp()

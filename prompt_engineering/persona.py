@@ -1,57 +1,50 @@
 """
-persona.py — example persona prompt-engineering systems.
+persona.py — a full persona prompt from a small spec, composed as a MetaStack of blocks.
 
-Generate a full persona prompt from a small spec, composing block types (system, persona, rules, output)
-PLUS a cognition-chain DSL block (a chain-of-reasoning, which itself nests an attention chain). So you can
-spin up personas — even ones with complex reasoning DSLs — in ONE call, deterministically.
+Compose block types (role, persona, rules, output) PLUS a cognition-chain block (a chain-of-reasoning,
+which itself NESTS an attention chain) into ONE persona prompt — deterministically (same spec → same
+prompt). This is the worked example of 'a prompt is a MetaStack of RenderablePieces'; the capstone
+persona-GENERATOR (META-APE spec §4) is the parameterized, rolled-up version of this.
 
-    make_persona(spec) -> prompt        # spec = {name, role, voice?, reasoning?, rules?, output?}
+    make_persona(spec) -> prompt        # spec = {name, role, voice?, mission?, reasoning?, rules?, output?}
     make_persona_file(path) -> prompt   # spec from JSON
 
-`reasoning` = {foci: [...], held: "...", decision: "..."} → a CoR DSL block (the complex part).
-Same spec → same persona prompt, every time.
+`reasoning` = {foci:[...], held:"...", decision:"...", cues?:...} → a CoR block (the complex part).
 """
 
 import json
 from pathlib import Path
-from typing import Any, Dict, Union
+from typing import Any, Dict, List, Union
 
 try:
-    from .prompt_engine import render
-    from .cognition import render_cor
-except ImportError:
-    from prompt_engine import render
-    from cognition import render_cor
-
-
-def _block(values: Dict[str, Any], name: str, func: str) -> str:
-    return render({"values": values, "methods": [{"name": name, "func": func, "add_to_sequence": True}]})
+    from .blocks import RenderablePiece, Role, BulletList, Text, Section, render_prompt
+    from .cognition import ChainOfReasoning
+except ImportError:  # standalone
+    from blocks import RenderablePiece, Role, BulletList, Text, Section, render_prompt
+    from cognition import ChainOfReasoning
 
 
 def make_persona(spec: Dict[str, Any]) -> str:
     """Compose a persona prompt from a small spec — block types + a cognition DSL block."""
-    blocks = []
-    # system block — the role
-    blocks.append(_block({"role": spec["role"]}, "format_system", "return f'You are {self.role}.'"))
+    pieces: List[RenderablePiece] = []
+    # role block — the system line (+ optional mission)
+    pieces.append(Role(role=spec["role"], mission=spec.get("mission")))
     # persona block — name + voice
-    blocks.append(_block(
-        {"name": spec["name"], "voice": spec.get("voice", "")},
-        "format_persona",
-        "return f'## Persona\\nYou are {self.name}.' + (f' Voice: {self.voice}.' if self.voice else '')",
-    ))
-    # reasoning DSL block — a chain-of-reasoning (nests an attention chain): the COMPLEX block
+    voice = spec.get("voice", "")
+    persona_body = f"You are {spec['name']}." + (f" Voice: {voice}." if voice else "")
+    pieces.append(Section(heading="Persona", body=persona_body))
+    # reasoning block — a chain-of-reasoning (nests an attention chain): the COMPLEX block
     r = spec.get("reasoning")
     if r:
-        blocks.append(render_cor(spec["name"], r["foci"], r["held"], r["decision"]))
+        pieces.append(ChainOfReasoning(name=spec["name"], foci=r["foci"], held=r["held"],
+                                       decision=r["decision"], cues=r.get("cues")))
     # rules block
     if spec.get("rules"):
-        blocks.append(_block({"rules": spec["rules"]}, "format_rules",
-                             "return '## Rules\\n' + '\\n'.join(f'- {r}' for r in self.rules)"))
+        pieces.append(BulletList(title="Rules", items=spec["rules"]))
     # output-format block
     if spec.get("output"):
-        blocks.append(_block({"fmt": spec["output"]}, "format_output",
-                             "return '## Output format\\n' + self.fmt"))
-    return "\n\n".join(blocks)
+        pieces.append(Section(heading="Output format", body=spec["output"]))
+    return render_prompt(*pieces)
 
 
 def make_persona_file(path: Union[str, Path]) -> str:

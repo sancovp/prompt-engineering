@@ -6,14 +6,14 @@ build-backend = "setuptools.build_meta"
 # PyPI dist name — bare `prompt-engineering` is taken, so use the `agent-` prefix (mirrors agent-skilltree).
 # Import name stays `prompt_engineering` (see [tool.setuptools] packages below).
 name = "agent-prompt-engineering"
-version = "0.1.0"
-description = "Deterministic data->prompt builder + cognition chains + optional grammar gate — the shared base of the chaincompiler ecosystem."
+version = "0.2.0"
+description = "Deterministic prompt builder on pydantic-stack-core (every prompt = a MetaStack of RenderablePieces) + cognition chains + optional grammar gate — the shared base of the chaincompiler ecosystem."
 readme = "SKILL.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-# The grammar gate (gate.py) runs on rulecatcher; the skill-packager (D4) places skills on skilltree.
-# The deterministic prompt engine itself is stdlib-only — both deps are lazy, behind the gate / skilltree path.
-dependencies = ["rulecatcher", "agent-skilltree>=0.2.1"]
+# THE FOUNDATION: pydantic-stack-core (RenderablePiece + MetaStack — the blocks every prompt is made of).
+# The grammar gate (gate.py) runs on rulecatcher; the skill-packager places skills on skilltree (both lazy).
+dependencies = ["pydantic-stack-core>=0.1.4", "rulecatcher", "agent-skilltree>=0.2.1"]
 
 [tool.setuptools]
 packages = ["prompt_engineering"]

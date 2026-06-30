@@ -1,7 +1,5 @@
 {
-  "_type": "few-shot block — pre-formatted Q/A examples",
-  "values": {"examples": ["Q: 2 + 2\nA: 4", "Q: capital of France\nA: Paris"]},
-  "methods": [
-    {"name": "format_fewshot", "func": "return '## Examples\\n' + '\\n\\n'.join(self.examples)", "add_to_sequence": true}
-  ]
+  "type": "Section",
+  "heading": "Examples",
+  "body": "Q: 2 + 2\nA: 4\n\nQ: capital of France\nA: Paris"
 }

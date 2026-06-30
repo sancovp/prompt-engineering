@@ -1,35 +1,37 @@
 """
-cognition.py — the cognition-chain stack (ACCC / CORCC / SCCC) rebuilt the RIGHT way, on the prompt engine.
+cognition.py — the cognition-chain primitives (AC / CoR / SC) as RenderablePiece blocks.
 
-The old *CC packages buried prompt-making under a grammar-induction-and-gating tower (rulecatcher `learn`
-→ a SQLite DB → `gate`). The clean version:
+The three chain types are PROMPT BLOCKS on the foundation (META-APE spec invariant: *every chain type
+is its own system, every prompt is a MetaStack of RenderablePieces*). A chain renders by composing smaller
+blocks into a MetaStack; a CoR NESTS an AC (the inner chain is a field/piece of the outer) = block-nesting.
 
-  - an attention chain (AC), a chain-of-reasoning (CoR), and a skill chain (SC) are PROMPT TEMPLATES —
-    authored blocks composed deterministically on prompt_engine (a CoR NESTS an AC = block-nesting).
-  - the validator (the "tells you when an instance is broken" part) is DERIVED FROM THE TEMPLATE: you
-    author the shape (+ optional vocabulary) once, and validate_chain() checks conformance directly.
-    No induction, no DB. That is the rule-learner's real intent — "make your DSL out of templates, and it
-    tells you when it's broken" — without the machinery.
-
-  attention chain   [A] ⇒ [B] ⇒ |Held|              inner "how to think" scaffold
+  attention chain   [A] ⇒ [B] ⇒ |Held|              inner "how to think" scaffold (not necessarily spoken)
   chain of reasoning  a CoR nests an AC + a spoken paragraph that ends in a DECISION
   skill chain       [ac:x] ⇒ [cor:y] ⇒ [skill:z] ⇒ |Goal|   resolved steps, rolled up
+
+The validator is DERIVED FROM THE SHAPE (validate_chain): author the shape (+ optional vocabulary) once,
+and it checks conformance deterministically — no induction, no DB. (The learned-grammar gate is the
+optional `gate`/`grammar` layer on rulecatcher.)
 """
 
 import re
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Union
+
+from pydantic import Field
 
 try:
-    from .prompt_engine import render
-except ImportError:
-    from prompt_engine import render
+    from .blocks import (RenderablePiece, Text, Heading, Fenced, Group,
+                         register_block, generate_output_from_metastack, MetaStack)
+except ImportError:  # standalone
+    from blocks import (RenderablePiece, Text, Heading, Fenced, Group,
+                        register_block, generate_output_from_metastack, MetaStack)
 
 ARROW = "⇒"
 _FOCUS = re.compile(r"\[([^\]]+)\]")
 _HELD = re.compile(r"\|([^|]+)\|")
 
 
-# ── notation ───────────────────────────────────────────────────────────────
+# ── notation + validator (pure functions; the shape IS the grammar) ─────────────────────────────────
 def chain_notation(foci: List[str], held: Optional[str] = None) -> str:
     s = f" {ARROW} ".join(f"[{f}]" for f in foci)
     if held:
@@ -43,11 +45,10 @@ def parse_chain(text: str) -> Tuple[List[str], Optional[str]]:
     return foci, (held.group(1).strip() if held else None)
 
 
-# ── the validator: DERIVED FROM THE TEMPLATE (no induction, no DB) ──────────
 def validate_chain(text: str, *, vocab: Optional[List[str]] = None,
                    require_held: bool = True, min_foci: int = 1) -> Tuple[bool, List[str]]:
-    """The broken-detector. The template's shape (+ optional authored vocabulary) IS the grammar; this
-    checks conformance deterministically. Returns (ok, errors)."""
+    """The broken-detector. The chain's shape (+ optional authored vocabulary) IS the grammar; this checks
+    conformance deterministically. Returns (ok, errors)."""
     errors: List[str] = []
     foci, held = parse_chain(text)
     if len(foci) < min_foci:
@@ -67,83 +68,95 @@ def validate_chain(text: str, *, vocab: Optional[List[str]] = None,
     return (not errors), errors
 
 
-# ── builders: AC / CoR / SC as prompt_engine payloads (composed on the primitive) ──────────────────
-def attention_block_payload(foci: List[str], held: Optional[str] = None) -> dict:
-    """An attention chain as a block payload (the inner 'how to think' scaffold)."""
-    return {
-        "values": {"chain": chain_notation(foci, held), "foci_csv": ", ".join(foci), "held": held or ""},
-        "methods": [
-            {"name": "format_head", "func": "return 'This is an ATTENTION CHAIN — an inner template for how to think (a scaffold for a section or your reasoning). Not necessarily spoken.'", "add_to_sequence": True},
-            {"name": "format_chain", "func": "return '## Chain\\n```rune\\n' + self.chain + '\\n```'", "add_to_sequence": True},
-            {"name": "format_how", "func": "return 'Attend, in order, to: ' + self.foci_csv + ('  —  then hold |' + self.held + '|.' if self.held else '.')", "add_to_sequence": True},
-        ],
-    }
-
-
 def cor_skeleton(moves: List[str], cues: Optional[dict] = None) -> str:
-    """The CORCC fill-in paragraph skeleton: `[move: …cue…] → …` (one clause per move). `cues` maps a
-    move name to its cue phrase (defaults to the move name). The SINGLE source of the skeleton format —
-    corcc renders through this (§5 convergence)."""
+    """The CoR fill-in paragraph skeleton: `[move: …cue…] → …` (one clause per move). `cues` maps a move
+    name to its cue phrase (defaults to the move name)."""
     cue_for = cues or {}
     return " → ".join(f"[{m}: …{cue_for.get(m, m)}…]" for m in moves)
 
 
-def cor_payload(name: str, foci: List[str], held: str, decision: str,
-                cues: Optional[dict] = None) -> dict:
-    """A chain-of-reasoning persona. NESTS the attention chain (renders it on the primitive, embeds it)
-    = the CORCC-embeds-ACCC composition, done as block-nesting.
+# ── the chain blocks (RenderablePiece subclasses) ──────────────────────────────────────────────────
+@register_block
+class AttentionChain(RenderablePiece):
+    """An attention chain: the inner 'how to think' scaffold. Renders head + chain + how-to as a stack."""
+    foci: List[str] = Field(default_factory=list)
+    held: Optional[str] = None
 
-    §5 feature parity (ported from corcc.paragraph): if `cues` is given — a phrase per move, either a
-    list aligned to `foci + [held]` or a `{move: cue}` dict — the payload ALSO renders the CORCC fill-in
-    SKELETON (`[move: …cue…] → …`) and a must-say directive, so a move only 'counts' when its cue phrase
-    surfaces. `cues=None` keeps the original behavior exactly (the skeleton/directive blocks render empty
-    and the engine drops them)."""
-    inner = render(attention_block_payload(foci, held))   # nest: render the AC, embed as a value
-    moves = list(foci) + [held]
-    skeleton = directive = ""
-    if cues:
-        cue_for = cues if isinstance(cues, dict) else dict(zip(moves, cues))
-        skeleton = cor_skeleton(moves, cue_for)
-        directive = (f"Say ONE paragraph that, in order, works {len(foci)} moves "
-                     f"({', '.join(foci)}) and converges on {held}; surface each move's cue.")
-    return {
-        "values": {"name": name, "chain": chain_notation(foci, held), "decision": decision,
-                   "inner": inner, "skeleton": skeleton, "directive": directive},
-        "methods": [
-            {"name": "format_head", "func": "return f'# Persona: {self.name}'", "add_to_sequence": True},
-            {"name": "format_outer", "func": "return '## Chain of reasoning (SAY this — a paragraph that ends in a decision)\\n```rune\\n' + self.chain + '\\n```\\nWork the moves in order; converge on: ' + self.decision + '.'", "add_to_sequence": True},
-            {"name": "format_skeleton", "func": "return ('## Say it like this (fill in each cue)\\n' + self.skeleton) if self.skeleton else ''", "add_to_sequence": True},
-            {"name": "format_directive", "func": "return self.directive if self.directive else ''", "add_to_sequence": True},
-            {"name": "format_inner", "func": "return '## Inner attention chain (use silently to generate the above)\\n' + self.inner", "add_to_sequence": True},
-        ],
-    }
+    def notation(self) -> str:
+        return chain_notation(self.foci, self.held)
+
+    def render(self) -> str:
+        head = ("This is an ATTENTION CHAIN — an inner template for how to think (a scaffold for a "
+                "section or your reasoning). Not necessarily spoken.")
+        chain_md = "## Chain\n" + Fenced(content=self.notation(), lang="rune").render()
+        how = ("Attend, in order, to: " + ", ".join(self.foci)
+               + (f"  —  then hold |{self.held}|." if self.held else "."))
+        return generate_output_from_metastack(
+            MetaStack(pieces=[Text(text=head), Text(text=chain_md), Text(text=how)], separator="\n\n"))
 
 
-def skillchain_payload(steps: List[Tuple[str, str]], goal: str) -> dict:
+@register_block
+class ChainOfReasoning(RenderablePiece):
+    """A chain-of-reasoning persona. NESTS an AttentionChain (the inner scaffold) + a spoken paragraph
+    that ends in a DECISION. If `cues` is given (a {move: cue} dict or a list aligned to foci+[held]),
+    it also renders the fill-in SKELETON + a must-surface-each-cue directive."""
+    name: str
+    foci: List[str] = Field(default_factory=list)
+    held: str
+    decision: str
+    cues: Optional[Union[dict, list]] = None
+
+    def inner_chain(self) -> AttentionChain:
+        return AttentionChain(foci=self.foci, held=self.held)
+
+    def render(self) -> str:
+        moves = list(self.foci) + [self.held]
+        pieces: List[RenderablePiece] = [
+            Heading(text=f"Persona: {self.name}", level=1),
+            Text(text=("## Chain of reasoning (SAY this — a paragraph that ends in a decision)\n"
+                       + Fenced(content=chain_notation(self.foci, self.held), lang="rune").render()
+                       + "\nWork the moves in order; converge on: " + self.decision + ".")),
+        ]
+        if self.cues:
+            cue_for = self.cues if isinstance(self.cues, dict) else dict(zip(moves, self.cues))
+            pieces.append(Text(text="## Say it like this (fill in each cue)\n" + cor_skeleton(moves, cue_for)))
+            pieces.append(Text(text=(f"Say ONE paragraph that, in order, works {len(self.foci)} moves "
+                                     f"({', '.join(self.foci)}) and converges on {self.held}; "
+                                     f"surface each move's cue.")))
+        pieces.append(Text(text="## Inner attention chain (use silently to generate the above)\n"
+                                + self.inner_chain().render()))
+        return generate_output_from_metastack(MetaStack(pieces=pieces, separator="\n\n"))
+
+
+@register_block
+class SkillChain(RenderablePiece):
     """A skill chain: ordered [kind:ref] steps (ac|cor|skill) converging on a goal."""
-    steps_md = "\n".join(f"{i}. [{kind}:{ref}]" for i, (kind, ref) in enumerate(steps, 1))
-    return {
-        "values": {"goal": goal, "steps_md": steps_md},
-        "methods": [
-            {"name": "format_head", "func": "return 'This is a SKILL CHAIN — resolve each step in order, then converge on the goal.'", "add_to_sequence": True},
-            {"name": "format_steps", "func": "return '## Steps\\n' + self.steps_md", "add_to_sequence": True},
-            {"name": "format_goal", "func": "return '## Goal\\n|' + self.goal + '|'", "add_to_sequence": True},
-        ],
-    }
+    steps: List[Tuple[str, str]] = Field(default_factory=list)
+    goal: str
+
+    def render(self) -> str:
+        steps_md = "\n".join(f"{i}. [{kind}:{ref}]" for i, (kind, ref) in enumerate(self.steps, 1))
+        pieces = [
+            Text(text="This is a SKILL CHAIN — resolve each step in order, then converge on the goal."),
+            Text(text="## Steps\n" + steps_md),
+            Text(text="## Goal\n|" + self.goal + "|"),
+        ]
+        return generate_output_from_metastack(MetaStack(pieces=pieces, separator="\n\n"))
 
 
-def render_attention_chain(foci, held=None):
-    return render(attention_block_payload(foci, held))
+# ── public render helpers (names preserved) ────────────────────────────────────────────────────────
+def render_attention_chain(foci: List[str], held: Optional[str] = None) -> str:
+    return AttentionChain(foci=foci, held=held).render()
 
 
-def render_cor(name, foci, held, decision, cues=None):
-    return render(cor_payload(name, foci, held, decision, cues=cues))
+def render_cor(name: str, foci: List[str], held: str, decision: str, cues=None) -> str:
+    return ChainOfReasoning(name=name, foci=foci, held=held, decision=decision, cues=cues).render()
 
 
-def render_skillchain(steps, goal):
-    return render(skillchain_payload(steps, goal))
+def render_skillchain(steps: List[Tuple[str, str]], goal: str) -> str:
+    return SkillChain(steps=steps, goal=goal).render()
 
 
-__all__ = ["chain_notation", "parse_chain", "validate_chain",
-           "attention_block_payload", "cor_payload", "skillchain_payload",
+__all__ = ["chain_notation", "parse_chain", "validate_chain", "cor_skeleton",
+           "AttentionChain", "ChainOfReasoning", "SkillChain",
            "render_attention_chain", "render_cor", "render_skillchain", "ARROW"]

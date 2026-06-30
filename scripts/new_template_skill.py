@@ -39,7 +39,7 @@ render_template("{name}")                 # → the {name} prompt (deterministic
 Or from the shell: `python scripts/make_prompt.py`
 
 ## Files (relative to this skill)
-- `lib/prompt_engine.py`, `lib/template_mixins.py` — the deterministic engine
+- `lib/prompt_engine.py`, `lib/blocks.py` — the deterministic engine (on pydantic-stack-core)
 - `templates/{name}/template.json` + block payloads — the {name} prompt template
 - `scripts/make_prompt.py` — render it from the command line
 '''
@@ -60,7 +60,7 @@ def scaffold_skill(name, out_dir, from_template=None, block_paths=None):
     (out / "templates" / name).mkdir(parents=True, exist_ok=True)
     (out / "scripts").mkdir(parents=True, exist_ok=True)
 
-    shutil.copy(ENGINE_LIB / "template_mixins.py", out / "lib" / "template_mixins.py")
+    shutil.copy(ENGINE_LIB / "blocks.py", out / "lib" / "blocks.py")
     shutil.copy(ENGINE_LIB / "prompt_engine.py", out / "lib" / "prompt_engine.py")
 
     if from_template:

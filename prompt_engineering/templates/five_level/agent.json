@@ -1,4 +1,5 @@
 {
-  "values": {"agent": "a Crafter — crafts within the rules of the world"},
-  "methods": [{"name": "format_agent", "func": "return f'## AGENT\\n{self.agent}'", "add_to_sequence": true}]
+  "type": "Section",
+  "heading": "AGENT",
+  "body": "a Crafter — crafts within the rules of the world"
 }

@@ -1,6 +1,9 @@
 {
-  "values": {"rules": ["Cite file:line for every claim.", "Never invent an API.", "If unsure, say so plainly."]},
-  "methods": [
-    {"name": "format_rules", "func": "return '## Rules\\n' + '\\n'.join(f'- {r}' for r in self.rules)", "add_to_sequence": true}
+  "type": "BulletList",
+  "title": "Rules",
+  "items": [
+    "Cite file:line for every claim.",
+    "Never invent an API.",
+    "If unsure, say so plainly."
   ]
 }

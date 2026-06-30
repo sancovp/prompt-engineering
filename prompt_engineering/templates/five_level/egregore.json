@@ -1,4 +1,5 @@
 {
-  "values": {"egregore": "the Crafters' Guild — the collective the agents belong to"},
-  "methods": [{"name": "format_egregore", "func": "return f'## EGREGORE\\n{self.egregore}'", "add_to_sequence": true}]
+  "type": "Section",
+  "heading": "EGREGORE",
+  "body": "the Crafters' Guild — the collective the agents belong to"
 }

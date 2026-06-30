@@ -1,6 +1,5 @@
 {
-  "values": {"format": "a markdown table with columns: file, line, issue, fix"},
-  "methods": [
-    {"name": "format_output", "func": "return f'## Output format\\nReturn {self.format}.'", "add_to_sequence": true}
-  ]
+  "type": "Section",
+  "heading": "Output format",
+  "body": "Return a markdown table with columns: file, line, issue, fix."
 }
