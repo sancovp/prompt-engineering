@@ -1,8 +1,22 @@
-# META-APE / CHAINCOMPILER REBUILD — THE SPEC (execute in a FRESH session)
+# META-APE / CHAINCOMPILER REBUILD — THE SPEC
 
-> This is the source of truth. The conversation that produced it is burned; **do the work in a NEW
-> session**, reading ONLY this file. It was written after ~a week was wasted building chaincompiler (CC)
-> on the WRONG foundation. Read §1 (what NOT to do) before anything.
+> This is the source of truth. It was written after ~a week was wasted building chaincompiler (CC) on the
+> WRONG foundation. Read §1 (what NOT to do) before anything.
+>
+> **STATUS — BUILT (2026-06-30).** All phases executed:
+> - Foundation: `pydantic-stack-core` (RenderablePiece + MetaStack).
+> - APE 0.2.0 rebuilt on it — every prompt is a MetaStack of RenderablePiece blocks (the dict-payload/exec
+>   `template_mixins` reinvention is DELETED). 6/6 APE suites green.
+> - CC is the BASE (`chaincompiler.forge` = the generic compiler-compiler core); the *CC are MADE FROM CC
+>   (accc→CC, corcc→accc, sccc→corcc+accc+cc); CC imports only APE. The Bandit AIOS app was extracted to a
+>   new top package `chainaios` so CC no longer imports the *CC. 182 tests green; import-linter KEPT on the
+>   DAG `chainaios > sccc > corcc > accc > chaincompiler > prompt_engineering`.
+> - Capstone: BigGenerator (§4.1) + PersonaGenerator (§4.2, XML default / markdown mode) + meta-APE (§4.4,
+>   each build-function → a coordinate-addressed SKILL).
+> - Plugin (§6): 8 meta-APE capability skills emitted into the chaincompiler plugin (4 APE + 4 *CC).
+>
+> REMAINING (outward, needs Isaac's go-ahead): push the commits + PUBLISH `agent-prompt-engineering` 0.2.0
+> (the external plugin install depends on it). The rest below is the original spec, kept as the record.
 
 ---
 
