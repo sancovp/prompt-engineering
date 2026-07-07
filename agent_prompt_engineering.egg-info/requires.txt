@@ -1,2 +1,0 @@
-rulecatcher
-agent-skilltree>=0.2.1
