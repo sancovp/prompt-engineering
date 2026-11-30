@@ -12,6 +12,7 @@ preserves the exact original behavior, so the *CC and their tests keep working u
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import re
 
@@ -21,11 +22,33 @@ def slugify(name: str) -> str:
     return slug or "skill"
 
 
+_YAML_WORDS = {"true", "false", "null", "yes", "no", "on", "off", "~"}
+# what a JSON string leaves raw and a YAML double-quoted scalar cannot hold as itself: DEL and the C1 controls, the
+# Unicode line and paragraph separators (YAML folds them as line breaks), the byte-order mark, the two non-characters,
+# and a surrogate standing alone
+_UNSAFE_QUOTED = re.compile("[\x7f-\x9f\u2028\u2029\ufeff\ufffe\uffff\ud800-\udfff]")
+
+
+def yaml_scalar(value) -> str:
+    """A frontmatter value as YAML reads it back unchanged: written plain when a plain scalar is safe, and as a
+    double-quoted scalar otherwise — a colon followed by a space, a ` #`, a leading bracket, quote or other
+    indicator, a trailing colon, a tab, a line break or any other character that does not print, a word YAML reads
+    as a boolean or null, a number. In the quoted form every character YAML would refuse or fold is written as its
+    escape."""
+    s = str(value)
+    plain = (bool(s) and s == s.strip() and s.isprintable() and s[0].isalpha() and ": " not in s and " #" not in s
+             and not s.endswith(":") and s.lower() not in _YAML_WORDS and not _UNSAFE_QUOTED.search(s))
+    if plain:
+        return s
+    return _UNSAFE_QUOTED.sub(lambda m: "\\u%04x" % ord(m.group()), json.dumps(s, ensure_ascii=False))
+
+
 def skill_markdown(name: str, description: str, body: str, *, extra: dict[str, str] | None = None) -> str:
-    """Render the SKILL.md text (frontmatter + body). This IS the artifact."""
-    fm = [f"name: {slugify(name)}", f"description: {description}"]
+    """Render the SKILL.md text (frontmatter + body). This IS the artifact. Every frontmatter value is written so a
+    YAML reader gets the same string back (`yaml_scalar`)."""
+    fm = [f"name: {slugify(name)}", f"description: {yaml_scalar(description)}"]
     for k, v in (extra or {}).items():
-        fm.append(f"{k}: {v}")
+        fm.append(f"{k}: {yaml_scalar(v)}")
     front = "\n".join(fm)
     return f"---\n{front}\n---\n\n{body.rstrip()}\n"
 

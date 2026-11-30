@@ -43,3 +43,36 @@ if __name__ == "__main__":
     test_write_skill_plain_unchanged()
     test_write_skill_coordinate()
     print("\nD4 SKILLPACK TESTS PASSED")
+
+
+def test_frontmatter_reads_back_whatever_the_description_holds():
+    """A description with a colon-space, a hash, a leading bracket, a quote, a line break or a YAML word comes back
+    from a YAML reader as the same string; a plain description is written plain, as before."""
+    import yaml
+    from prompt_engineering.skillpack import skill_markdown, yaml_scalar
+    hard = ["Skillchain: forge then gate", "[0.3] attend (compiloape)", "uses # as a mark", 'says "hello"',
+            "ends with a colon:", "two\nlines", "true", "42", "- a dash first", "it's fine", "",
+            "a\tb", "a\rb", "a\x85b", "a\u2028b", "a\u2029b", "a\x07", "a\x7fb", "a\x9fb", "\x85abc",
+            "a\ufeffb", "a\ufffeb", "back\\slash", "é — ñandú 中 🙂", " leading and trailing "]
+    for d in hard:
+        front = skill_markdown("x", d, "body", extra={"version": d}).split("---")[1]
+        got = yaml.safe_load(front)
+        assert got["description"] == d and got["version"] == d, (d, front)
+    assert yaml_scalar("the plain skill") == "the plain skill"
+    assert "description: the plain skill\n" in skill_markdown("x", "the plain skill", "b")
+    print("ok  frontmatter reads back unchanged for every hard description")
+
+
+def test_frontmatter_reads_back_for_random_strings():
+    """Ten thousand random strings over letters, punctuation YAML gives meaning to, whitespace and control characters:
+    each comes back from a YAML reader as itself."""
+    import random
+    import yaml
+    from prompt_engineering.skillpack import yaml_scalar
+    rng = random.Random(7)
+    alphabet = list("abcXYZ019 :#-[]{}\"'|>&*!%@`,?\\\t\n\r") + ["\x00", "\x07", "\x7f", "\x85", "\x9f",
+                                                                   "\u2028", "\u2029", "\ufeff", "é", "中", "🙂"]
+    for _ in range(10000):
+        s = "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 12)))
+        assert yaml.safe_load("k: " + yaml_scalar(s))["k"] == s, repr(s)
+    print("ok  ten thousand random strings read back unchanged")

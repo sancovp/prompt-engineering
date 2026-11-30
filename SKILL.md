@@ -13,7 +13,7 @@ this skill and uses it to make prompts/personas the same way each time.
 
 **The foundation rule:** *every prompt is a `MetaStack` of `RenderablePiece`s.* A block is a real, typed,
 self-rendering pydantic model (`RenderablePiece` subclass) — not an exec'd code string. (This supersedes
-the old `{values, methods:[code-string]}` mechanism; see `META-APE-ARCHITECTURE.md` §1.)
+the old `{values, methods:[code-string]}` mechanism; see `design/META-APE-ARCHITECTURE.md` §1.)
 
 ## Vocabulary
 
@@ -125,4 +125,4 @@ make_persona({                                   # a whole persona with a comple
 Each block's `render()` is a pure function of its typed fields; a `MetaStack` joins the rendered pieces in
 order with a separator — pure composition, no model call. That's what lets an agent rely on it to produce
 prompts consistently across runs. This is the base layer of the chaincompiler ecosystem (CC → ACCC →
-CORCC → SCCC all import DOWN to here; see `META-APE-ARCHITECTURE.md`).
+CORCC → SCCC all import DOWN to here; see `design/META-APE-ARCHITECTURE.md`).

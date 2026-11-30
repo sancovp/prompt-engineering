@@ -15,7 +15,7 @@
 >   each build-function → a coordinate-addressed SKILL).
 > - Plugin (§6): 8 meta-APE capability skills emitted into the chaincompiler plugin (4 APE + 4 *CC).
 >
-> REMAINING (outward, needs Isaac's go-ahead): push the commits + PUBLISH `agent-prompt-engineering` 0.2.0
+> REMAINING (outward, needs the author's go-ahead): push the commits + PUBLISH `agent-prompt-engineering` 0.2.0
 > (the external plugin install depends on it). The rest below is the original spec, kept as the record.
 
 ---
@@ -91,7 +91,7 @@ Ignore everything in this DEFERRED list and in §6 until meta-APE exists.
 1. **Big generator (the prompt generator):** rolls all the per-chain-type generators into ONE generator
    that takes **any template-sequence of chains** and returns **ONE callable that renders**.
 2. **Persona prompt generator:** `subclass(BigGenerator)` + a required **system-prompt name** + a **ROLE-
-   intro block format** — *Isaac supplies the ROLE-block format at this step; pause and ask only here.*
+   intro block format** — *the author supplies the ROLE-block format at this step; pause and ask only here.*
 3. **Extrude:** use the big generator to make your versions of everything, stack them, extrude artifacts.
 4. **meta-APE (self-compile):** make a new APE that is **meta-compiled** — the functions you BUILT APE
    with now live INSIDE APE's functions, and **each of those functions becomes a real SKILL**. Everything
@@ -109,17 +109,17 @@ Ignore everything in this DEFERRED list and in §6 until meta-APE exists.
 
 | artifact | where | status |
 |---|---|---|
-| `owl22python` 0.1.0 | PyPI + `~/claude_code/owl22python` | PUBLISHED. Contains the **real lifted** `pydantic_stack` + `template_mixins` + `templated_class` (reusable) **+ a naive `python2owl2` to ignore**. Repurpose its lifted parts as the foundation. |
-| `agent-prompt-engineering` 0.1.0 | PyPI + `~/claude_code/prompt-engineering` | The **REINVENTION** of the foundation. Supersede: rebuild APE on the real template system (§2), publish 0.2.0. |
+| `owl22python` 0.1.0 | PyPI + the `owl22python` repository | PUBLISHED. Contains the **real lifted** `pydantic_stack` + `template_mixins` + `templated_class` (reusable) **+ a naive `python2owl2` to ignore**. Repurpose its lifted parts as the foundation. |
+| `agent-prompt-engineering` 0.1.0 | PyPI + the `prompt-engineering` repository | The **REINVENTION** of the foundation. Supersede: rebuild APE on the real template system (§2), publish 0.2.0. |
 | `rulecatcher` 0.1.1 | PyPI + `chaincompiler/packages/rulecatcher` | Fine as-is (the gate). |
-| `chaincompiler` rebuild branch | `~/claude_code/chaincompiler` (`rebuild/prompt-engine-base`, merged to main, pushed) | **WRONG layering** (inverted CC↔\*CC; \*CC import APE; CC imports \*CC). REDO per §3. |
+| `chaincompiler` rebuild branch | the `chaincompiler` repository (`rebuild/prompt-engine-base`, merged to main, pushed) | **WRONG layering** (inverted CC↔\*CC; \*CC import APE; CC imports \*CC). REDO per §3. |
 | the \*CC | `chaincompiler/packages/{accc,corcc,sccc}` | exist; re-layer to build FROM CC. |
 
 ---
 
 ## 6. OWL — optional, deferred, do not block on it
 
-Isaac wanted each made-thing to carry its **OWL** (python2owl2) so it "knows its own ontology." But:
+The author wanted each made-thing to carry its **OWL** (python2owl2) so it "knows its own ontology." But:
 **SOMA does not have the class-templating** (that's `TemplatedClass`, §2), and **OWL may not matter** for
 the core. So: build §2–§4 first **without OWL**. If/when OWL is wanted, the canonical `python2owl2` is
 **SOMA's `vault()`** — `gnosys-plugin-v2/base/soma-prolog/soma_prolog/vault.py` (container): introspects a
@@ -139,11 +139,11 @@ lift `vault.py` and swap the daemon-POST for a local OWL projection, same `vault
    `agent-prompt-engineering` → 0.2.0.
 3. Build **CC** on APE.
 4. Build **ACCC** on CC, **CORCC** on ACCC, **SCCC** on CORCC+ACCC+CC. (CC never imports the \*CC.)
-5. Capstone §4: big generator → persona generator (**ask Isaac for the ROLE-block format here, only
+5. Capstone §4: big generator → persona generator (**ask the author for the ROLE-block format here, only
    here**) → meta-APE (functions become skills).
 6. Ship the **chaincompiler plugin**: meta-APE skills + APE dep + all \*CC deps. No heaven.
 7. (Optional, later) OWL layer per §6.
 
 Reference impls to MIRROR (never reinvent): the progenitor template files (§2), `pydantic-stack-core`,
 the existing \*CC (`chaincompiler/packages`), and — for the agent-consumer shape only —
-`~/claude_code/dogworld/dogworld/template_agent.py` (state from a generated class, verbs from `add_method`).
+`dogworld/dogworld/template_agent.py` (state from a generated class, verbs from `add_method`).
