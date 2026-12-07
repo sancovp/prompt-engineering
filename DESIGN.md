@@ -71,6 +71,19 @@ them. The persona is reconciled across the stack from here: APE first, then the 
 persona from its blocks, ChainCompiler and the skill manager, then the PAIA builder (its design, the whole page, its
 place among the other systems).
 
+**The persona's one template, and its syntax.** Every persona APE makes is one block, `Persona`, registered like any
+block: its parts, in order, are who it is (name, role, mission, voice), the instruction that switches its modes, its
+chains, its rules, its output format, and any further blocks a caller adds. How a persona is written is never fixed:
+it is written in a persona syntax, a named and registered declaration of how each part renders — what wraps it, what
+heads it, the order the parts take, what separates them — so a persona takes whatever shape its user or its carrier
+wants, and a new shape is a new syntax declared, never a new maker. APE ships some syntaxes as examples (a named XML
+element per part; markdown headings), none of them the canonical one. A syntax works when a persona rendered in it
+gives the declared shape every time, and that text read back through the same syntax gives the persona's parts again.
+Both makers fill this one template: `make_persona` and `persona_generator` keep their calls, and each one's present
+shape is a syntax registered under its own name. The instruction that switches modes is a part of every persona: an
+agent is told that when it becomes aware of work it loads the persona for that context at once if it does not see it
+loaded, and that a summary or a note saying it was loaded counts for nothing.
+
 The code of this section, line by line: [design/the-prompt.md](design/the-prompt.md).
 
 ## §2 The chains and the gate
@@ -79,7 +92,8 @@ Rendering never touches a grammar engine or a database: the gate is a layer of i
 wants a chain judged.
 
 - `prompt_engineering/cognition.py` — the three chain kinds as blocks: the attention chain, the chain of reasoning
-  (which nests an attention chain) and the skill chain; `parse_chain`, `validate_chain`, `cor_skeleton`. ChainCompiler's
+  (which nests an attention chain, and is titled as a chain of reasoning: a persona block, never a persona) and the
+  skill chain; `parse_chain`, `validate_chain`, `cor_skeleton`. ChainCompiler's
   compilers render through these.
 - `prompt_engineering/gate.py` — the one-call gate: given example chains, it learns their grammar with `rulecatcher`
   and says whether a candidate is in the language, and whether a miss is steerable or foreign.
@@ -117,6 +131,13 @@ The code of this section, line by line: [design/the-skill-writer.md](design/the-
 - **The version after it, 0.2.3,** holds: `scripts/new_template_skill.py` names the stamped skill's folder by its
   name's slug, as `skillpack.write_skill` names a skill's folder, so the folder and the frontmatter `name` agree (§3).
   Its proof: a template stamped as `My Reviewer` makes the folder `my-reviewer` holding `name: my-reviewer`.
+- **The version after it, 0.3.0,** holds the persona's one template and its syntax (§1): the `Persona` block and the
+  registered persona syntaxes, `make_persona` and `persona_generator` filling the one block through the syntaxes named
+  after them, the instruction that switches modes rendered in every persona, and the chain of reasoning titled as a
+  chain of reasoning. Its proof: a syntax declared in a test, none of the shipped ones, renders a persona in its shape
+  and reads the text back to the same parts; every shipped syntax does the same; every call of `make_persona` and
+  `persona_generator` that cave-teams, dogworld, OnionMorph and SOMA's example make still runs; and the same spec gives
+  the same text on every run.
 - A change is made in a worktree, its version raised in `pyproject.toml`, its entry written in `CHANGELOG.md`, its
   tests and ChainCompiler's suite run against it, then merged; the monorepo's publisher mirrors this folder to its
   public repository and uploads the new version to PyPI.
