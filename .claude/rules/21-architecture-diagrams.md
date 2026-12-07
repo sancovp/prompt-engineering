@@ -10,7 +10,9 @@ flowchart TB
   classDef core fill:#e3f2fd,stroke:#1565c0;
   classDef dep fill:#fff8e1,stroke:#ff8f00,stroke-dasharray:4 3;
   subgraph USERS["WHO IMPORTS IT"]
-    CC["ChainCompiler's packages — their compilers render chains, gate text and write skills through APE"]:::use
+    CC["ChainCompiler's packages — their compilers render chains, gate text and write skills through APE, and output persona blocks"]:::use
+    PAIAB["the PAIA builder — its specs describe a persona by APE's blocks, and its CLAUDE.md writer renders through APE"]:::use
+    OTHERS["OnionMorph · cave-teams · the Cybermagic SDK — persona and template rendering"]:::use
   end
   subgraph PROMPT["THE PROMPT (§1)"]
     ENGINE["prompt_engine.py · persona.py · generator.py — a block spec, a template, a persona or a chain sequence into one prompt"]:::core
@@ -30,6 +32,10 @@ flowchart TB
     ST["agent-skilltree · SEAM: emit a coordinate-addressed tree"]:::dep
   end
   CC --> ENGINE
+  PAIAB --> ENGINE
+  PAIAB --> BLOCKS
+  OTHERS --> ENGINE
+  CC --> PAIAB
   CC --> COG
   CC --> GATE
   CC --> PACK

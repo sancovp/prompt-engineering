@@ -20,13 +20,14 @@ from pathlib import Path
 ENGINE_LIB = Path(__file__).resolve().parent.parent / "prompt_engineering"
 TEMPLATES = Path(__file__).resolve().parent.parent / "prompt_engineering" / "templates"
 
-SKILL_MD = '''---
-name: {name}
-description: Renders the "{name}" prompt template deterministically (built from blocks). Use to produce the {name} prompt the same way every time.
-when_to_use: Whenever you need the {name} prompt; same spec renders the same prompt every time.
----
+sys.path.insert(0, str(ENGINE_LIB))
+from skillpack import skill_markdown  # noqa: E402  (APE's one writer of a SKILL.md)
 
-# {name} — a prompt-template skill
+DESCRIPTION = ('Renders the "{name}" prompt template deterministically (built from blocks). '
+               'Use to produce the {name} prompt the same way every time.')
+WHEN_TO_USE = "Whenever you need the {name} prompt; same spec renders the same prompt every time."
+
+SKILL_BODY = '''# {name} — a prompt-template skill
 
 This skill renders one prompt template, **{name}**, built from the blocks in `templates/{name}/`.
 
@@ -80,7 +81,8 @@ def scaffold_skill(name, out_dir, from_template=None, block_paths=None):
     (out / "templates" / name / "template.json").write_text(
         json.dumps({"name": name, "description": f"The {name} prompt template.", "blocks": block_files},
                    indent=2) + "\n")
-    (out / "SKILL.md").write_text(SKILL_MD.format(name=name))
+    (out / "SKILL.md").write_text(skill_markdown(name, DESCRIPTION.format(name=name), SKILL_BODY.format(name=name),
+                                                 extra={"when_to_use": WHEN_TO_USE.format(name=name)}))
     (out / "scripts" / "make_prompt.py").write_text(MAKE_PROMPT.format(name=name))
     return str(out)
 

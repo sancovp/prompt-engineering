@@ -69,5 +69,10 @@ def main():
     print("CAPSTONE PASS — big generator · persona generator (XML default + markdown) · meta-APE skills")
 
 
+def test_main():
+    """pytest's entry: every check above, run as one test."""
+    main()
+
+
 if __name__ == "__main__":
     main()

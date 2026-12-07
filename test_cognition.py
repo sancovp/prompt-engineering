@@ -59,5 +59,10 @@ def main():
     print("COGNITION-STACK PASS — AC/CoR/SC on the primitive · CoR nests AC · validator from the template")
 
 
+def test_main():
+    """pytest's entry: every check above, run as one test."""
+    main()
+
+
 if __name__ == "__main__":
     main()

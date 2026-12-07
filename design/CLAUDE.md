@@ -1,3 +1,7 @@
 # design/ — pages of APE's design
 
-- `META-APE-ARCHITECTURE.md` — why APE was rebuilt on typed blocks, the capstone generators and meta-APE, and the order it was built in. Linked from `../DESIGN.md`'s READ ORDER.
+- `terms.md` — APE's term registry: persona, persona block, persona carrier, each defined once. Named by `../DESIGN.md`'s READ ORDER.
+- `the-prompt.md` — §1's code line by line: the blocks, the engine, the persona, the generators, the package's names.
+- `the-chains.md` — §2's code line by line: the chain blocks, the shape check, the two gates.
+- `the-skill-writer.md` — §3's code line by line: the one writer of `SKILL.md`, and meta-APE.
+- `the-tests-and-scripts.md` — §4's code line by line: the six test files and the three scripts.

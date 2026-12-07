@@ -75,5 +75,10 @@ def main():
     print("PROMPT-ENGINEERING PASS — engine · blocks → templates · block types · persona · skill generator")
 
 
+def test_main():
+    """pytest's entry: every check above, run as one test."""
+    main()
+
+
 if __name__ == "__main__":
     main()

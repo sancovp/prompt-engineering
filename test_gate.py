@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""the REAL gate, on vendored rulecatcher — learn the grammar from exemplars (no hand-written errors),
+"""the REAL gate, on the rulecatcher dependency — learn the grammar from exemplars (no hand-written errors),
 lint a candidate → violations + fixes + the steerable/fatal verdict. NO API."""
 import sys
 from pathlib import Path
@@ -16,7 +16,7 @@ EXEMPLARS = [
 
 
 def main():
-    # it actually used the vendored engine (not the shallow fallback) and learned rules
+    # it actually used the rulecatcher engine (not the shallow fallback) and learned rules
     clean = gate("[Symptom] ⇒ [Repro] ⇒ |Localize|", EXEMPLARS)
     assert clean["engine"] == "rulecatcher", clean
     assert clean["rules"] > 0, "should have LEARNED a grammar from the exemplars"
@@ -36,7 +36,12 @@ def main():
     assert any(vi["candidates"] or vi["action"] for vi in off["violations"]), off
     print("  fixes       engine supplies candidate tokens / suggested action ✓")
 
-    print("GATE PASS — rulecatcher vendored: learn-from-exemplars + violations + fixes + steerable/fatal verdict")
+    print("GATE PASS — rulecatcher: learn-from-exemplars + violations + fixes + steerable/fatal verdict")
+
+
+def test_main():
+    """pytest's entry: every check above, run as one test."""
+    main()
 
 
 if __name__ == "__main__":

@@ -37,5 +37,10 @@ def main():
     print("PERSONA-SYSTEMS PASS — generate different personas (with complex DSL blocks) from small specs")
 
 
+def test_main():
+    """pytest's entry: every check above, run as one test."""
+    main()
+
+
 if __name__ == "__main__":
     main()

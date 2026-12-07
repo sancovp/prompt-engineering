@@ -39,11 +39,6 @@ def test_write_skill_coordinate():
     print("ok  D4: write_skill(coordinate=True) + cohere_skills -> coordinate-addressed", placed)
 
 
-if __name__ == "__main__":
-    test_write_skill_plain_unchanged()
-    test_write_skill_coordinate()
-    print("\nD4 SKILLPACK TESTS PASSED")
-
 
 def test_frontmatter_reads_back_whatever_the_description_holds():
     """A description with a colon-space, a hash, a leading bracket, a quote, a line break or a YAML word comes back
@@ -76,3 +71,38 @@ def test_frontmatter_reads_back_for_random_strings():
         s = "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 12)))
         assert yaml.safe_load("k: " + yaml_scalar(s))["k"] == s, repr(s)
     print("ok  ten thousand random strings read back unchanged")
+
+
+def test_version_is_the_build_files():
+    """The package states the version its build file states, so an installed package answers what it is."""
+    import re
+    import prompt_engineering
+    build = (Path(__file__).parent / "pyproject.toml").read_text(encoding="utf-8")
+    stated = re.search(r'^version = "([^"]+)"', build, re.M).group(1)
+    assert prompt_engineering.__version__ == stated, (prompt_engineering.__version__, stated)
+    print("ok  __version__ equals the build file's version")
+
+
+def test_stamped_skill_frontmatter_reads_back():
+    """A prompt template stamped as a skill under a name holding a colon and a space gives a SKILL.md YAML reads back."""
+    import sys
+    import yaml
+    sys.path.insert(0, str(Path(__file__).parent / "scripts"))
+    from new_template_skill import scaffold_skill
+    with tempfile.TemporaryDirectory() as t:
+        skill = Path(scaffold_skill("review: strict", t, from_template="persona"))
+        front = yaml.safe_load((skill / "SKILL.md").read_text(encoding="utf-8").split("---")[1])
+        assert front["name"] == "review-strict", front
+        assert front["description"].startswith('Renders the "review: strict" prompt template'), front
+        assert front["when_to_use"].startswith("Whenever you need the review: strict prompt"), front
+    print("ok  a stamped skill's frontmatter reads back")
+
+
+if __name__ == "__main__":
+    test_write_skill_plain_unchanged()
+    test_write_skill_coordinate()
+    test_frontmatter_reads_back_whatever_the_description_holds()
+    test_frontmatter_reads_back_for_random_strings()
+    test_version_is_the_build_files()
+    test_stamped_skill_frontmatter_reads_back()
+    print("\nSKILLPACK TESTS PASSED")
