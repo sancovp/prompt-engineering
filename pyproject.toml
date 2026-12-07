@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 # PyPI dist name — bare `prompt-engineering` is taken, so use the `agent-` prefix (mirrors agent-skilltree).
 # Import name stays `prompt_engineering` (see [tool.setuptools] packages below).
 name = "agent-prompt-engineering"
-version = "0.2.2"
+version = "0.3.0"
 description = "Deterministic prompt builder on pydantic-stack-core (every prompt = a MetaStack of RenderablePieces) + cognition chains + optional grammar gate — the shared base of the chaincompiler ecosystem."
 readme = "SKILL.md"
 requires-python = ">=3.9"

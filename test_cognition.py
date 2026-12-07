@@ -20,7 +20,7 @@ def main():
 
     # CoR — a persona that NESTS the AC (CORCC-embeds-ACCC = block-nesting, not grammar-embedding)
     cor = render_cor("Debugger", ["Symptom", "Repro", "Hypothesis"], "Localize", "the single root cause")
-    assert "# Persona: Debugger" in cor
+    assert "# Chain of reasoning: Debugger" in cor
     assert "## Chain of reasoning" in cor and "the single root cause" in cor
     assert "## Inner attention chain" in cor and "[Symptom] ⇒ [Repro]" in cor  # the AC is nested inside
     print("  CoR       chain-of-reasoning persona NESTS the attention chain ✓")

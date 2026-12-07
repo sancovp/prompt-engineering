@@ -26,7 +26,7 @@ def main():
     gen = big_generator(SEQ)
     out = gen()
     assert callable(gen) and isinstance(gen.metastack(), MetaStack)
-    for marker in ("ATTENTION CHAIN", "# Persona: Debugger", "SKILL CHAIN", "|ShippedFix|"):
+    for marker in ("ATTENTION CHAIN", "# Chain of reasoning: Debugger", "SKILL CHAIN", "|ShippedFix|"):
         assert marker in out, marker
     print("  big-gen     §4.1 roll AC+CoR+SC into one callable → MetaStack of chain blocks ✓")
 

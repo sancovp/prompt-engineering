@@ -62,6 +62,17 @@ make a syntax and have it work.
 - Mapping: a document type's template or schema with a reader for it (a grammar with its parser) — G6; it keeps the
   declared shape and the read-back, not the persona's parts.
 
+## persona language
+
+Usually there is only one language, because you want the persona to be fully understood. The language key is usually
+given (a legend of terms) in a rule or in the persona in a section.
+
+- Mapping: a controlled vocabulary with its glossary, the notation a document is written in and its key — G6 under the
+  rule "one notation per persona, its key carried with it"; it keeps the one language and the key, not the gate that
+  checks a section against it.
+- Mapping in the stack: GlyphSteer's legend, which ChainCompiler's glyph persona makes from its `[VarDefs]` — G5 under
+  the rule "the key is a legend of the persona's terms".
+
 ## persona block
 
 A persona is made of any number of blocks, which can be turned into sections which are also blocks, etc., all the way

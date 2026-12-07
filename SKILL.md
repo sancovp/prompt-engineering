@@ -91,10 +91,12 @@ Create the folder, write `template.json`, drop in the block specs. Nothing in th
   `<name>/SKILL.md` (skilltree-aware)
 - **`pydantic-stack-core`** — THE foundation (RenderablePiece + MetaStack); **`rulecatcher`** — the grammar
   engine the gate runs on; **`agent-skilltree`** — coordinate-addressed skill placement
+- `prompt_engineering/persona_syntax.py` — the persona's one template, `Persona`, and the persona syntaxes it is
+  written in: `register_syntax`, `render_persona(syntax, spec)`, `read_persona(syntax, text)`, `list_syntaxes()`
 - `prompt_engineering/persona.py` — `make_persona(spec)` / `make_persona_file(path)`: a full persona prompt
-  (block types + a cognition DSL block) from a small spec
+  (block types + a cognition DSL block) from a small spec, in the `make_persona` syntax
 - `scripts/` — `make_prompt.py`, `make_persona.py`, `new_template_skill.py` (scaffold a skill for a template)
-- `test_*.py` — run to verify (all NO-API): prompt engine · cognition · persona · gate · skillpack
+- `test_*.py` — run to verify (all NO-API): prompt engine · cognition · persona · persona syntax · gate · skillpack
 
 ## Cognition chains & personas
 
@@ -108,7 +110,7 @@ language, wrong slot → **steerable**) vs `syntax_break` (foreign → **fatal**
 ```python
 from prompt_engineering import render_cor, gate, make_persona
 
-render_cor("Debugger", ["Symptom", "Repro", "Hypothesis"], "Localize", "the root cause")  # a CoR persona
+render_cor("Debugger", ["Symptom", "Repro", "Hypothesis"], "Localize", "the root cause")  # a CoR (a persona block)
 gate("[Goal] ⇒ [Repro] ⇒ |Localize|",                                                     # learn, then lint:
      exemplars=["[Symptom] ⇒ [Repro] ⇒ |Localize|", "[Symptom] ⇒ [Bisect] ⇒ |RootCause|"])
 # → {ok: False, verdict: 'orthogonal', violations: [{found:'Goal', candidates:['Symptom'], ...}]}
@@ -119,6 +121,53 @@ make_persona({                                   # a whole persona with a comple
   "rules": ["Reproduce before theorizing."], "output": "A markdown report.",
 })
 ```
+
+## Persona syntaxes — a persona in any shape you declare
+
+Every persona is one template, `Persona`, written in a **persona syntax**: a `MetaStack` subclass whose typed fields
+are its sections (each a block, nesting further blocks), with its section order, how each section renders
+(`format_<section>`), the marker tokens around each section and a frame around the whole. A spec fills it. A syntax
+works when the same spec renders the same text and that text reads back into its sections by its markers. APE ships
+`make_persona`, `persona_generator` (XML), `persona_generator_markdown` and the five-level species `five_level` as
+examples; declare your own the same way. Every persona carries the instruction that switches modes.
+
+```python
+from typing import ClassVar, Optional, Tuple
+from prompt_engineering import Persona, register_syntax, render_persona, read_persona
+from prompt_engineering.persona_syntax import Piece
+
+@register_syntax
+class Card(Persona):
+    SYNTAX: ClassVar[str] = "card"
+    SECTIONS: ClassVar[Tuple[str, ...]] = ("title", "body", "modes", "extra")
+    MARKERS: ClassVar[Tuple[str, str]] = ("[{section}]", "[/{section}]")
+    title: Piece                      # a string, a block, or {"type": ..., ...}
+    body: Optional[Piece] = None
+
+text = render_persona("card", {"title": "Sage", "body": "Ask one question at a time."})
+read_persona("card", text)          # → {"title": "Sage", "body": "Ask one question at a time.", "modes": "..."}
+```
+
+A syntax is one thing at two grains: its layout (sections, order, markers) and the **language** its sections are
+written in. A persona is written, as a rule, in one language (`LANGUAGE`, `rune` by default), its key a `Legend` placed
+in a section or in a rule beside it. Beside its fixed sections a syntax may hold an open list of **kinded blocks** — any
+kind, each between its own kind's markers — when `blocks` is among its sections, as it is in every shipped syntax.
+`check()` gates every block in its language: a body that drifts out of it melts, a body not written in it is named
+prose, and a block naming a language registered nowhere is refused.
+Register another language with its gate, `register_language(name, gate)`, `gate(body) -> [violations]`.
+
+```python
+from prompt_engineering import MakePersonaSyntax
+
+p = MakePersonaSyntax(identity={"name": "Ada", "role": "a reviewer"},
+                      blocks=[{"kind": "goal", "body": "[Read] ⇒ [Judge] ⇒ |Verdict|"},
+                              {"kind": "drift", "body": "[Read] then wander ⇒ |Verdict|"}])
+p.check()   # → {"melts": ["block 'drift' (rune): drifts from its rune skeleton '[Read] ⇒ |Verdict|'"], "prose": []}
+```
+
+The chain of reasoning is the stack's one type of it: ordered moves, each with the cue phrases that count as evidence
+it was performed, a blurb, and the decision it ends in —
+`ChainOfReasoning.from_moves("Review", [("Diff", ("the diff shows",)), ("Verdict", ("so I",))], blurb="…")`.
 
 ## Why deterministic matters
 

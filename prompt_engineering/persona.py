@@ -10,41 +10,36 @@ persona-GENERATOR (META-APE spec §4) is the parameterized, rolled-up version of
     make_persona_file(path) -> prompt   # spec from JSON
 
 `reasoning` = {foci:[...], held:"...", decision:"...", cues?:...} → a CoR block (the complex part).
+The persona is the one template, `Persona`, written in the syntax registered as `make_persona`
+(persona_syntax.py); this function fills it from the small spec.
 """
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List, Union
+from typing import Any, Dict, Union
 
 try:
-    from .blocks import RenderablePiece, Role, BulletList, Text, Section, render_prompt
+    from .blocks import BulletList, Section
     from .cognition import ChainOfReasoning
+    from .persona_syntax import Identity, MakePersonaSyntax
 except ImportError:  # standalone
-    from blocks import RenderablePiece, Role, BulletList, Text, Section, render_prompt
+    from blocks import BulletList, Section
     from cognition import ChainOfReasoning
+    from persona_syntax import Identity, MakePersonaSyntax
 
 
 def make_persona(spec: Dict[str, Any]) -> str:
-    """Compose a persona prompt from a small spec — block types + a cognition DSL block."""
-    pieces: List[RenderablePiece] = []
-    # role block — the system line (+ optional mission)
-    pieces.append(Role(role=spec["role"], mission=spec.get("mission")))
-    # persona block — name + voice
-    voice = spec.get("voice", "")
-    persona_body = f"You are {spec['name']}." + (f" Voice: {voice}." if voice else "")
-    pieces.append(Section(heading="Persona", body=persona_body))
-    # reasoning block — a chain-of-reasoning (nests an attention chain): the COMPLEX block
+    """Compose a persona prompt from a small spec: the one template, in the `make_persona` syntax."""
     r = spec.get("reasoning")
-    if r:
-        pieces.append(ChainOfReasoning(name=spec["name"], foci=r["foci"], held=r["held"],
-                                       decision=r["decision"], cues=r.get("cues")))
-    # rules block
-    if spec.get("rules"):
-        pieces.append(BulletList(title="Rules", items=spec["rules"]))
-    # output-format block
-    if spec.get("output"):
-        pieces.append(Section(heading="Output format", body=spec["output"]))
-    return render_prompt(*pieces)
+    chains = [ChainOfReasoning(name=spec["name"], foci=r["foci"], held=r["held"], decision=r["decision"],
+                               cues=r.get("cues"))] if r else []
+    return MakePersonaSyntax(
+        identity=Identity(name=spec["name"], role=spec["role"], mission=spec.get("mission"),
+                          voice=spec.get("voice") or None),
+        chains=chains,
+        rules=BulletList(title="Rules", items=spec["rules"]) if spec.get("rules") else None,
+        output=Section(heading="Output format", body=spec["output"]) if spec.get("output") else None,
+    ).render()
 
 
 def make_persona_file(path: Union[str, Path]) -> str:

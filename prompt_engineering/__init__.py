@@ -10,6 +10,7 @@ the old dict-payload / exec-code-string mechanism — blocks are now real typed 
   - prompt_engine : render a block spec; load + render stored prompt templates (folders of block specs)
   - cognition     : attention chain / chain-of-reasoning / skill chain as RenderablePiece blocks
   - persona       : make_persona — a full persona prompt from a small spec
+  - persona_syntax: the persona's one template, `Persona`, and the registered persona syntaxes it is written in
   - gate          : optional learned-grammar lint on the `rulecatcher` package (ephemeral convenience)
   - grammar       : the rulecatcher seam (persistent, connection-based learn/gate/render)
   - skillpack     : write_skill — a markdown body → a publishable <name>/SKILL.md (skilltree-aware)
@@ -35,6 +36,10 @@ from .cognition import (
 )
 # ── personas ────────────────────────────────────────────────────────────────────────────────────────
 from .persona import make_persona, make_persona_file
+from .persona_syntax import (Persona, Identity, Modes, SpecSections, MakePersonaSyntax, GeneratorMarkdownSyntax,
+                             GeneratorXmlSyntax, FiveLevelSyntax, SYNTAXES, register_syntax, persona_syntax,
+                             list_syntaxes, render_persona, read_persona, MODE_INSTRUCTION, KindedBlock, Legend)
+from .languages import LANGUAGES, register_language, list_languages, grade, gate_body, rune_gate
 # ── the capstone generators (§4.1/§4.2): roll the per-chain-type generators into ONE callable ─────────
 from .generator import (BigGenerator, big_generator, chain_block, CHAIN_TYPES,
                         XmlRole, PersonaGenerator, persona_generator)
@@ -48,7 +53,7 @@ from .grammar import learn, grammar_lines, foreign_tokens
 # ── the skill-packager (skilltree-aware) ────────────────────────────────────────────────────────────
 from .skillpack import slugify, skill_markdown, write_skill, cohere_skills
 
-__version__ = "0.2.2"
+__version__ = "0.3.0"
 
 __all__ = [
     # blocks (foundation usage)
@@ -65,6 +70,11 @@ __all__ = [
     "render_attention_chain", "render_cor", "render_skillchain",
     # personas
     "make_persona", "make_persona_file",
+    "Persona", "Identity", "Modes", "SpecSections", "MakePersonaSyntax", "GeneratorMarkdownSyntax",
+    "GeneratorXmlSyntax", "FiveLevelSyntax", "SYNTAXES", "register_syntax", "persona_syntax",
+    "list_syntaxes", "render_persona", "read_persona", "MODE_INSTRUCTION", "KindedBlock", "Legend",
+    # the languages a persona is written in, each with its gate
+    "LANGUAGES", "register_language", "list_languages", "grade", "gate_body", "rune_gate",
     # capstone generators (§4.1/§4.2)
     "BigGenerator", "big_generator", "chain_block", "CHAIN_TYPES",
     "XmlRole", "PersonaGenerator", "persona_generator",

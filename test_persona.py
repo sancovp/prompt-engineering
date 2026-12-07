@@ -12,7 +12,7 @@ from persona import make_persona, make_persona_file  # noqa: E402
 def main():
     # generate three DIFFERENT personas from specs, easily
     debugger = make_persona_file(HERE / "examples" / "persona_debugger.json")
-    assert "# Persona: Ada the Debugger" in debugger
+    assert "# Chain of reasoning: Ada the Debugger" in debugger
     assert "[Symptom] ⇒ [Repro] ⇒ [Hypothesis] ⇒ [Bisect] ⇒ |RootCause|" in debugger  # the CoR DSL block
     assert "## Inner attention chain" in debugger        # the CoR nests an attention chain
     assert "## Rules" in debugger and "## Output format" in debugger

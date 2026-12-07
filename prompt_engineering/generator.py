@@ -17,11 +17,13 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 from pydantic import Field
 
 try:
-    from .blocks import MetaStack, RenderablePiece, Heading, Text, prompt as _prompt
+    from .blocks import MetaStack, RenderablePiece, prompt as _prompt
     from .cognition import AttentionChain, ChainOfReasoning, SkillChain
+    from .persona_syntax import Identity, GeneratorXmlSyntax, GeneratorMarkdownSyntax
 except ImportError:  # standalone
-    from blocks import MetaStack, RenderablePiece, Heading, Text, prompt as _prompt
+    from blocks import MetaStack, RenderablePiece, prompt as _prompt
     from cognition import AttentionChain, ChainOfReasoning, SkillChain
+    from persona_syntax import Identity, GeneratorXmlSyntax, GeneratorMarkdownSyntax
 
 
 # the per-chain-type generators, keyed by chain kind (accc↔AC, corcc↔CoR, sccc↔SC)
@@ -99,10 +101,10 @@ class XmlRole(RenderablePiece):
 
 
 class PersonaGenerator(BigGenerator):
-    """Persona prompt generator (§4.2): a `BigGenerator` subclass + a required system-prompt `name` + a
-    ROLE-intro block. Two modes:
-      - 'xml' (DEFAULT) → an XML `<role name=…>` element (with mission/law/… fields) WRAPPING the chains.
-      - 'markdown'      → a `# {name}` heading + a `You are …` role line, THEN the chains.
+    """Persona prompt generator (§4.2): a `BigGenerator` subclass + a required system-prompt `name`, filling the
+    one persona template (persona_syntax.py) in one of two registered syntaxes:
+      - 'xml' (DEFAULT) → `persona_generator`: a `<role name=…>` element, each section a named element inside it.
+      - 'markdown'      → `persona_generator_markdown`: a `# {name}` heading + a `You are …` role line, the chains.
     """
 
     def __init__(self, name: str, sequence: Sequence[ChainEntry] = (), *, role: Optional[str] = None,
@@ -120,21 +122,11 @@ class PersonaGenerator(BigGenerator):
         return [chain_block(e) for e in self.sequence]
 
     def blocks(self) -> List[RenderablePiece]:
-        chains = self.chain_blocks()
-        if self.mode == "xml":
-            return [XmlRole(name=self.name, description=self.role, fields=self.fields,
-                            inner=chains, separator=self.separator)]
-        # markdown mode — the # heading + role line, then the chains (a flat MetaStack of blocks)
-        intro: List[RenderablePiece] = [Heading(text=self.name, level=1)]
-        if self.role:
-            line = f"You are {self.role}."
-            if self.fields.get("mission"):
-                line += f" Your mission is to {self.fields['mission']}."
-            intro.append(Text(text=line))
-        extra = [f"- **{k}**: {v}" for k, v in self.fields.items() if k != "mission"]
-        if extra:
-            intro.append(Text(text="\n".join(extra)))
-        return intro + chains
+        """The one persona template, in the syntax this mode names: `persona_generator` for 'xml',
+        `persona_generator_markdown` for 'markdown'."""
+        syntax = GeneratorXmlSyntax if self.mode == "xml" else GeneratorMarkdownSyntax
+        return [syntax(identity=Identity(name=self.name, role=self.role, fields=self.fields),
+                       chains=self.chain_blocks(), separator=self.separator)]
 
 
 def persona_generator(name: str, sequence: Sequence[ChainEntry] = (), *, role: Optional[str] = None,

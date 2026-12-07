@@ -6,12 +6,13 @@ It details [DESIGN.md](../DESIGN.md) §2: the three chain kinds as blocks, the c
 and the two gates that learn a chain language's grammar from examples with `rulecatcher` — one in a single call, one
 kept in a database. The design of the group is §2; this page holds its code.
 
-## `prompt_engineering/cognition.py` — 162 lines
+## `prompt_engineering/cognition.py` — 192 lines
 
 The three chain kinds — the attention chain, the chain of reasoning, the skill chain — as blocks, with the notation
 they are written in and a check of a chain's shape that needs no learned grammar. Without it no chain could be
 rendered as part of a prompt. It imports `blocks.py`; `persona.py`, `generator.py`, `gate.py` and `__init__.py`
-import it; outside APE, ChainCompiler's `chaincompiler/__init__.py` imports `cor_skeleton`.
+import it, and so does `languages.py`, whose rune gate reads a chain with `parse_chain` and writes it with
+`chain_notation`; outside APE, ChainCompiler's `chaincompiler/__init__.py` imports `cor_skeleton`.
 
 | lines | what it is | what it does | what calls it | what it calls |
 |---|---|---|---|---|
@@ -23,10 +24,32 @@ import it; outside APE, ChainCompiler's `chaincompiler/__init__.py` imports `cor
 | 47-69 | `validate_chain` | the shape check: at least the least number of foci, a held focus when required, every focus in the vocabulary when one is given, the held focus too, and the arrows' count equal to what the foci and the held focus need; answers whether it passed and every error | `gate.gate` when `rulecatcher` cannot be imported, `test_cognition.py` | `parse_chain` |
 | 70-76 | `cor_skeleton` | the chain of reasoning's fill-in paragraph, one `[move: …cue…]` clause per move | `ChainOfReasoning.render`, `test_cognition.py`, ChainCompiler's `chaincompiler/__init__.py` | — |
 | 77-96 | `AttentionChain` | a block holding foci and a held focus; renders a head saying it is an inner template for how to think, the chain in a fenced block, and the order to attend in | `ChainOfReasoning.inner_chain`, `render_attention_chain`, `generator.CHAIN_TYPES` | `chain_notation`, `Fenced`, `Text`, `MetaStack`, `generate_output_from_metastack`; registered by `register_block` |
-| 97-129 | `ChainOfReasoning` | a block holding a name, foci, a held focus, a decision and cues; renders a `Persona: <name>` heading, the chain to say ending in the decision, with cues the paragraph's skeleton and the order to surface each cue, and the attention chain it nests | `persona.make_persona`, `render_cor`, `generator.CHAIN_TYPES` | `inner_chain`, `cor_skeleton`, `chain_notation`, `Heading`, `Fenced`, `Text`, `MetaStack`; registered by `register_block` |
-| 130-145 | `SkillChain` | a block holding ordered `[kind:ref]` steps and a goal; renders them as numbered steps and the goal | `render_skillchain`, `generator.CHAIN_TYPES` | `Text`, `MetaStack`, `generate_output_from_metastack`; registered by `register_block` |
-| 146-158 | `render_attention_chain` · `render_cor` · `render_skillchain` | each chain kind rendered from its fields in one call | `__init__.py`, `test_cognition.py` | the three blocks |
-| 159-162 | `__all__` | the module's public names | `__init__.py` | — |
+| 97-160 | `ChainOfReasoning` | the one chain-of-reasoning type: a block holding a name, foci, a held focus, a decision (the held focus when none is named), cues (a `{move: phrase or [phrases]}` dict, or a list aligned to the moves) and a blurb; `from_moves` builds it from ordered (move, cue phrases) pairs, the last the held convergence, refusing none; `moves` gives every move with its cue phrases; a persona block, never a persona: renders a `Chain of reasoning: <name>` heading, the blurb, the chain to say ending in the decision, with cues the paragraph's skeleton (each move's first cue) and the order to surface each cue, and the attention chain it nests | `persona.make_persona`, `render_cor`, `generator.CHAIN_TYPES`, `persona_syntax.Persona.check`, a declarative spec through `block_from_dict` | `inner_chain`, `cor_skeleton`, `chain_notation`, `Heading`, `Fenced`, `Text`, `MetaStack`; registered by `register_block` |
+| 161-176 | `SkillChain` | a block holding ordered `[kind:ref]` steps and a goal; renders them as numbered steps and the goal | `render_skillchain`, `generator.CHAIN_TYPES` | `Text`, `MetaStack`, `generate_output_from_metastack`; registered by `register_block` |
+| 177-189 | `render_attention_chain` · `render_cor` · `render_skillchain` | each chain kind rendered from its fields in one call; `render_cor`'s decision and blurb optional | `__init__.py`, `test_cognition.py` | the three blocks |
+| 190-192 | `__all__` | the module's public names | `__init__.py` | — |
+
+## `prompt_engineering/languages.py` — 82 lines
+
+The registry of the languages a persona's sections are written in, each named with its gate: a gate takes a body and
+returns its violations, none when the body keeps to the language. Without it a persona's language could not be
+checked, and a section drifting out of it would pass. The rune chain's gate is built in, written on `cognition.py`
+alone: a body is gated against its own canonical skeleton, so prose hidden between foci, a missing arrow or a misplaced
+held focus is a violation — the check ChainCompiler's personacc makes by forging a language from that skeleton. It
+imports `cognition.py`; `persona_syntax.py` and `__init__.py` import it.
+
+| lines | what it is | what it does | what calls it | what it calls |
+|---|---|---|---|---|
+| 1-13 | the module docstring | a language, its gate, its grade, and the persona's one language with its legend | — | — |
+| 14-26 | the imports · `Gate` | `typing`, the chain parser and writer, as a package or alone; the type of a gate | — | `cognition.py` |
+| 27-31 | `_rune_parses` | whether a body is a rune chain at all: at least one focus and a held focus | `grade`, through `PARSES` | `parse_chain` |
+| 32-44 | `rune_gate` | the rune chain's gate: refuses a body that is no chain, and one whose whitespace-folded text is not its canonical skeleton | `gate_body`, `Persona.check`, `test_persona_syntax.py` | `parse_chain`, `chain_notation` |
+| 45-47 | `LANGUAGES` · `PARSES` | each registered language's gate, and its test of whether a body is written in it | `register_language`, `grade`, `gate_body`, `persona_syntax.register_syntax` | — |
+| 48-63 | `register_language` | registers a language with its gate, so every body in it is gated, and an optional test of whether a body is in it; takes the name without surrounding space; refuses a name that is empty, and a name registered already, so no caller replaces another's gate | `test_persona_syntax.py`, a caller | — |
+| 64-67 | `list_languages` | the registered languages' names | `gate_body`, `test_persona_syntax.py` | — |
+| 68-74 | `grade` | `chain` for a body in a registered language (a rune body only when it parses), `prose` otherwise | `Persona.check`, `test_persona_syntax.py` | `PARSES` |
+| 75-81 | `gate_body` | a body's violations against its language; refuses a language no one registered | `Persona.check`, `test_persona_syntax.py` | `LANGUAGES` |
+| 82-82 | `__all__` | the module's public names | `__init__.py` | — |
 
 ## `prompt_engineering/gate.py` — 71 lines
 

@@ -16,11 +16,13 @@ flowchart TB
   end
   subgraph PROMPT["THE PROMPT (§1)"]
     ENGINE["prompt_engine.py · persona.py · generator.py — a block spec, a template, a persona or a chain sequence into one prompt"]:::core
+    SYNTAX["persona_syntax.py — the persona's one template and its registered syntaxes, each a MetaStack of typed sections and open kinded blocks, read back by its markers and checked in its one language"]:::core
     BLOCKS["blocks.py — the typed blocks every prompt is a stack of"]:::core
   end
   subgraph CHAINS["THE CHAINS AND THE GATE (§2)"]
     COG["cognition.py — the attention chain, the chain of reasoning, the skill chain"]:::core
     GATE["gate.py · grammar.py — learn a grammar from examples, gate a candidate"]:::core
+    LANG["languages.py — the registry of languages a persona is written in, each with its gate; the rune chain's built in"]:::core
   end
   subgraph SKILL["THE SKILL WRITER (§3)"]
     PACK["skillpack.py — writes a skill's SKILL.md, every frontmatter value as YAML reads it"]:::core
@@ -40,6 +42,12 @@ flowchart TB
   CC --> GATE
   CC --> PACK
   ENGINE --> BLOCKS
+  ENGINE --> SYNTAX
+  SYNTAX --> BLOCKS
+  SYNTAX --> LANG
+  SYNTAX --> COG
+  LANG --> COG
+  OTHERS --> SYNTAX
   ENGINE --> COG
   COG --> BLOCKS
   GATE --> COG

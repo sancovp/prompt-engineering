@@ -100,6 +100,48 @@ a cohered tree. It imports the package and `pydantic_stack_core`, and `skilltree
 | 72-76 | `test_main` | pytest's entry: every check of `main` run as one test | pytest | `main` |
 | 77-78 | the entry | `main` run when the file is run | running the file | `main` |
 
+## `test_persona_syntax.py` — 329 lines
+
+Proves the persona's one template and its syntaxes (§1, version 0.3.0): a syntax declared only in the test renders in
+its shape and reads back; every shipped syntax renders, reads back and is made again from its own spec as data; the
+sections nest; a persona is a block built from data inside a `Group`; an unknown syntax and a class that is no persona
+are refused; both makers fill the one template; the chain of reasoning is titled as one; every persona carries the mode
+instruction; the separator is honoured; a persona that would not read back is refused; a syntax that cannot work is
+refused at registration; a mission with no role is still said; the identity says who it is once; kinded blocks of any
+kind render and read back in every syntax, and a misplaced one is refused; the persona's language gates its blocks, a
+drift melting and prose named, a declared language with its legend among them; a language registered nowhere and markers
+other than two are refused; the one chain of reasoning holds several cue phrases per move and a blurb. It imports the package and `persona_syntax.Piece`.
+
+| lines | what it is | what it does | what calls it | what it calls |
+|---|---|---|---|---|
+| 1-4 | the docstring | what the file proves | — | — |
+| 5-20 | the imports | the folder first on the path; the template, the syntaxes, the registry's functions, the chain blocks and both makers from the package | — | `prompt_engineering`, `prompt_engineering.persona_syntax` |
+| 21-38 | `CardSyntax` | a syntax declared only here: three sections between square-bracket markers, a formatter for one, a frame | `main` | `register_syntax`, `Persona` |
+| 39-46 | `SPEC` | a makers' spec as data: an identity, a chain of reasoning and a skill chain, rules and an output format | `main` | — |
+| 47-58 | `check_round_trip` | one syntax: the same spec renders the same, the text reads back to its sections, the spec as JSON makes the same text, the mode instruction is there | `main` | `persona_syntax`, `read_persona` |
+| 59-66 | `main`, the declared syntax | the card renders in its frame and markers and reads back | running the file | `check_round_trip`, `read_persona` |
+| 67-74 | `main`, the shipped syntaxes | every one registered, each round-tripped; the five-level species headed by its levels | running the file | `list_syntaxes`, `check_round_trip` |
+| 75-81 | `main`, nesting | the sections are typed pieces holding pieces | running the file | `MakePersonaSyntax` |
+| 82-86 | `main`, a block | the persona built by `block_from_dict` inside a `Group` renders the same | running the file | `block_from_dict` |
+| 87-99 | `main`, the refusals | an unknown syntax and a class that is no persona refused | running the file | `persona_syntax`, `register_syntax` |
+| 100-114 | `main`, the makers | `make_persona` and both modes of `persona_generator` read back through the syntaxes named after them | running the file | `make_persona`, `persona_generator`, `read_persona` |
+| 115-119 | `main`, the title | the chain of reasoning titled as one, never as a persona | running the file | `ChainOfReasoning` |
+| 120-124 | `main`, the modes | the other personas named after the mode instruction | running the file | `render_persona` |
+| 125-132 | `main`, the separator | a generator's separator joins the chains; a piece added to the stack renders among the further blocks | running the file | `persona_generator`, `MakePersonaSyntax.add_piece`, `read_persona` |
+| 133-148 | `main`, read-back and collisions | another section's markers inside a section read back exactly; a section holding its own closing marker and a frame holding a marker refused | running the file | `MakePersonaSyntax`, `GeneratorXmlSyntax` |
+| 149-196 | `main`, registration | an inherited name, a taken name, no `modes`, a section that is no field, a field that is no section and markers that name no section, each refused; the shipped syntax kept | running the file | `register_syntax`, `persona_syntax` |
+| 197-202 | `main`, the mission | a mission with no role rendered by `make_persona`, `Identity` and the markdown generator | running the file | `make_persona`, `Identity`, `persona_generator` |
+| 203-208 | `main`, the identity | the name and the role said in one line, the mission after, `You are` once | running the file | `Identity` |
+| 209-246 | `main`, the kinded blocks | blocks of a kind the syntax never named render between their own markers and read back as `[kind, body]` pairs in the make-persona, XML and five-level syntaxes; a kind that is no name, a kind that is a section and blocks in a syntax with no place for them, a block holding another section's closing marker and one holding another block's marker, refused; a tag `<b>` in an XML block and an HTML comment in a make-persona block, naming none of the persona's sections or blocks, read back as text | running the file | `check_round_trip`, `read_persona`, `KindedBlock`, `MakePersonaSyntax`, `CardSyntax` |
+| 247-252 | `main`, a piece on the stack | a `Section` given as data among the stack's own pieces round-trips through `spec()` and renders from its spec | running the file | `check_round_trip`, `render_persona` |
+| 253-267 | `main`, the rune language | a clean chain graded a chain and passing; prose graded prose; prose hidden between foci melting; an unregistered language graded prose and refused by the gate; a persona's `check` naming the one block that drifts and the one written in prose | running the file | `list_languages`, `grade`, `gate_body`, `MakePersonaSyntax.check` |
+| 268-283 | `main`, a declared language | a `kv` language registered with its gate and a syntax written in it, its legend in a section of its own; the legend rendered, and the one block that drifts melting | running the file | `register_language`, `register_syntax`, `Legend`, `Persona.check` |
+| 284-304 | `main`, the language and marker refusals | a syntax in a language registered nowhere, one with three markers, a language name registered already (the test's own, `rune`, and `rune` with spaces around it), and a block in a language registered nowhere, refused | running the file | `register_syntax` |
+| 305-319 | `main`, the chain of reasoning | one built from moves with several cue phrases each and a blurb: its foci, held move, moves and render; the older list of cues and a named decision still rendered as before; no moves refused | running the file | `ChainOfReasoning.from_moves`, `ChainOfReasoning` |
+| 320-322 | `main`, the ending | the pass line | running the file | — |
+| 323-327 | `test_main` | pytest's entry: every check of `main` run as one test | pytest | `main` |
+| 328-329 | the entry | `main` run when the file is run | running the file | `main` |
+
 ## `test_skillpack.py` — 108 lines
 
 Proves the skill writer: a plain write touches no tree, a coordinate write and one cohering place two skills at child

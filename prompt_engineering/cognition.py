@@ -97,29 +97,59 @@ class AttentionChain(RenderablePiece):
 
 @register_block
 class ChainOfReasoning(RenderablePiece):
-    """A chain-of-reasoning persona. NESTS an AttentionChain (the inner scaffold) + a spoken paragraph
-    that ends in a DECISION. If `cues` is given (a {move: cue} dict or a list aligned to foci+[held]),
-    it also renders the fill-in SKELETON + a must-surface-each-cue directive."""
+    """A chain of reasoning, a persona block (never a persona): titled by its name. The one chain-of-reasoning type
+    of the stack: ordered moves (`foci`, then the held convergence `held`), each move with the cue phrases that
+    count as evidence it was performed (`cues`: a {move: phrase or [phrases]} dict, or a list aligned to the moves),
+    a `blurb` saying what it does, and the `decision` it ends in. NESTS an AttentionChain (the inner scaffold) + a
+    spoken paragraph; with cues it also renders the fill-in SKELETON (each move's first cue) + a must-surface-each-cue
+    directive. `from_moves` builds it from (move, cue phrases) pairs, the last the held convergence."""
     name: str
     foci: List[str] = Field(default_factory=list)
     held: str
-    decision: str
+    decision: str = ""
     cues: Optional[Union[dict, list]] = None
+    blurb: str = ""
+
+    @classmethod
+    def from_moves(cls, name: str, moves: List[Tuple[str, Tuple[str, ...]]], *, blurb: str = "",
+                   decision: str = "") -> "ChainOfReasoning":
+        """A chain of reasoning from ordered (move, cue phrases) pairs, the last move the held convergence."""
+        if not moves:
+            raise ValueError(f"chain of reasoning {name!r} needs at least one move")
+        names = [m for m, _ in moves]
+        cues = {m: list(c) for m, c in moves if c}
+        return cls(name=name, foci=names[:-1], held=names[-1], decision=decision, cues=cues or None, blurb=blurb)
+
+    def moves(self) -> List[Tuple[str, Tuple[str, ...]]]:
+        """Every move with its cue phrases, in order, the held convergence last."""
+        names = list(self.foci) + [self.held]
+        if isinstance(self.cues, dict):
+            got = self.cues
+        elif isinstance(self.cues, list):
+            got = dict(zip(names, self.cues))
+        else:
+            got = {}
+        out = []
+        for n in names:
+            c = got.get(n)
+            out.append((n, tuple(c) if isinstance(c, (list, tuple)) else ((c,) if c else ())))
+        return out
 
     def inner_chain(self) -> AttentionChain:
         return AttentionChain(foci=self.foci, held=self.held)
 
     def render(self) -> str:
         moves = list(self.foci) + [self.held]
-        pieces: List[RenderablePiece] = [
-            Heading(text=f"Persona: {self.name}", level=1),
-            Text(text=("## Chain of reasoning (SAY this — a paragraph that ends in a decision)\n"
-                       + Fenced(content=chain_notation(self.foci, self.held), lang="rune").render()
-                       + "\nWork the moves in order; converge on: " + self.decision + ".")),
-        ]
+        converge = self.decision or self.held
+        pieces: List[RenderablePiece] = [Heading(text=f"Chain of reasoning: {self.name}", level=1)]
+        if self.blurb:
+            pieces.append(Text(text=self.blurb))
+        pieces.append(Text(text=("## Chain of reasoning (SAY this — a paragraph that ends in a decision)\n"
+                                 + Fenced(content=chain_notation(self.foci, self.held), lang="rune").render()
+                                 + "\nWork the moves in order; converge on: " + converge + ".")))
         if self.cues:
-            cue_for = self.cues if isinstance(self.cues, dict) else dict(zip(moves, self.cues))
-            pieces.append(Text(text="## Say it like this (fill in each cue)\n" + cor_skeleton(moves, cue_for)))
+            first = {m: c[0] for m, c in self.moves() if c}
+            pieces.append(Text(text="## Say it like this (fill in each cue)\n" + cor_skeleton(moves, first)))
             pieces.append(Text(text=(f"Say ONE paragraph that, in order, works {len(self.foci)} moves "
                                      f"({', '.join(self.foci)}) and converges on {self.held}; "
                                      f"surface each move's cue.")))
@@ -149,8 +179,8 @@ def render_attention_chain(foci: List[str], held: Optional[str] = None) -> str:
     return AttentionChain(foci=foci, held=held).render()
 
 
-def render_cor(name: str, foci: List[str], held: str, decision: str, cues=None) -> str:
-    return ChainOfReasoning(name=name, foci=foci, held=held, decision=decision, cues=cues).render()
+def render_cor(name: str, foci: List[str], held: str, decision: str = "", cues=None, blurb: str = "") -> str:
+    return ChainOfReasoning(name=name, foci=foci, held=held, decision=decision, cues=cues, blurb=blurb).render()
 
 
 def render_skillchain(steps: List[Tuple[str, str]], goal: str) -> str:

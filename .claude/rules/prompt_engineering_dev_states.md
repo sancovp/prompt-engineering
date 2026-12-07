@@ -24,7 +24,16 @@ default branch) → PUBLISHED (its public repository and PyPI hold it).
 | 0.2.1 — frontmatter values written as YAML reads them; the fold — `../../DESIGN.md` §3 | ● | ● | ● |
 | 0.2.2 — the tests collected by pytest, the version read from the build file, the stamped skill written by the one writer — `../../DESIGN.md` §4 | ● | ● | ● |
 | 0.2.3 — the stamped skill's folder its name's slug, as its frontmatter name is (the review of pull request 3011) — `../../DESIGN.md` §4 | | | |
-| 0.3.0 — the persona's one template and its syntax; both makers filling it; the mode instruction; the chain of reasoning titled as one — `../../DESIGN.md` §1, §4 | | | |
+| 0.3.0 — the persona's one template and its syntax at two grains (layout, and the language with its legend and gate); open kinded blocks; the one chain of reasoning; both makers filling it; the mode instruction — `../../DESIGN.md` §1, §2, §4 | ● | ● | |
+
+## THE REVIEWS' OWED FINDINGS
+
+A finding the reviewer names on a merged tip (`automation/cicd-reviewer/DESIGN.md` §11). Phases: RAISED (named on the
+tip) → FIXED (a change answers it) → MERGED (that change on the default branch).
+
+| finding | RAISED | FIXED | MERGED |
+|---|:-:|:-:|:-:|
+| the second review's changelog entry lists its files without `DESIGN.md` (the review of pull request 3012) — `../../CHANGELOG.md` | ● | ● | ● |
 
 ## THE FOLD
 
