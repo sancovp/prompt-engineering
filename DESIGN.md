@@ -4,7 +4,7 @@
 
 APE is the base of the prompt-engineering stack, under ChainCompiler, the PAIA builder and every program that makes a
 prompt: a deterministic prompt builder. Read this page whole; before any term of APE's is used, its registry,
-`design/terms.md` (block, prompt, prompt template, persona, persona block, persona carrier). Each section's code, line
+`design/terms.md` (block, prompt, prompt template, persona, persona syntax, persona block, persona carrier). Each section's code, line
 by line, is the page its last line links. A change follows §4. It has no child design.
 
 ARCHIVE AND PROGRAM FOLDERS: `examples` · `prompt_engineering/templates`
@@ -72,15 +72,28 @@ persona from its blocks, ChainCompiler and the skill manager, then the PAIA buil
 place among the other systems).
 
 **The persona's one template, and its syntax.** Every persona APE makes is one block, `Persona`, registered like any
-block: its parts, in order, are who it is (name, role, mission, voice), the instruction that switches its modes, its
-chains, its rules, its output format, and any further blocks a caller adds. How a persona is written is never fixed:
-it is written in a persona syntax, a named and registered declaration of how each part renders — what wraps it, what
-heads it, the order the parts take, what separates them — so a persona takes whatever shape its user or its carrier
-wants, and a new shape is a new syntax declared, never a new maker. APE ships some syntaxes as examples (a named XML
-element per part; markdown headings), none of them the canonical one. A syntax works when a persona rendered in it
-gives the declared shape every time, and that text read back through the same syntax gives the persona's parts again.
+block: its parts are the sections its syntax declares, in the syntax's order, and any further blocks a caller adds;
+the syntax both makers fill declares who it is (name, role, mission, voice), its chains, its rules and its output
+format. How a persona is written is never fixed:
+it is written in a [persona syntax](design/terms.md#persona-syntax), a named and registered declaration of how each
+part renders — what wraps it, what heads it, the order the parts take, what separates them, and the marker tokens
+that bound each part — so a persona takes whatever shape its user or its carrier wants, and a new shape is a new
+syntax declared, never a new maker. A persona syntax is the progenitor's species on typed blocks: a named, stored
+structure of sections in their order, each section's rendering declared, filled by a small spec as the progenitor's
+agent DNA filled its species; the five-level species (world, egregore, deity, progenitor, agent), which ships as the
+`five_level` template, is one example structure, never the default. It is built the way pydantic-stack-core builds a
+template: a `MetaStack` whose typed fields are its sections, each section a `RenderablePiece` that may hold further
+typed pieces as its own fields, so sections nest to any depth and each renders its children; it is registered by name
+with its defaults, as the metastack's registry registers a template, and the spec is the content it is made from. The
+progenitor's settings classes, each formatting its own section, are that shape before it had a base. The levels whose agents take personas made this
+way are the levels of an orchestration hierarchy, the superorchestrator's above its domain orchestrators, their
+managers and their workers among them. APE ships some syntaxes as examples (a named XML element per part; markdown
+headings), none of them the canonical one. A syntax works when a persona rendered in it gives the declared shape every
+time, and that text read back through the same syntax, by the marker tokens that bound each part, gives the persona's
+parts again.
 Both makers fill this one template: `make_persona` and `persona_generator` keep their calls, and each one's present
-shape is a syntax registered under its own name. The instruction that switches modes is a part of every persona: an
+shape is a syntax registered under its own name. The instruction that switches modes is a part of every persona,
+whatever its syntax: an
 agent is told that when it becomes aware of work it loads the persona for that context at once if it does not see it
 loaded, and that a summary or a note saying it was loaded counts for nothing.
 

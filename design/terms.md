@@ -50,6 +50,18 @@ array of options for carrying a persona block.
 - Mapping: a delivery channel into an agent's context (an instruction file, an agent file, a system-prompt field, a
   hook's injection, a skill) — G7 under the rule "it puts a block into the context and holds no persona of its own".
 
+## persona syntax
+
+It is meant to be adaptable, any way the user wants it; those are examples of ways you could do it. The point is to
+make a syntax and have it work.
+
+- Mapping: the progenitor's species (a named, stored structure of sections in their order, each section's rendering
+  declared, filled by an agent DNA) — G4 under the rule "the structure is declared by its user and filled by a small
+  spec"; it keeps the declared structure and the filling, not the code strings the species' methods were written in,
+  which typed blocks replace.
+- Mapping: a document type's template or schema with a reader for it (a grammar with its parser) — G6; it keeps the
+  declared shape and the read-back, not the persona's parts.
+
 ## persona block
 
 A persona is made of any number of blocks, which can be turned into sections which are also blocks, etc., all the way

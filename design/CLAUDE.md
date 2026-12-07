@@ -1,6 +1,6 @@
 # design/ — pages of APE's design
 
-- `terms.md` — APE's term registry: persona, persona block, persona carrier, each defined once. Named by `../DESIGN.md`'s READ ORDER.
+- `terms.md` — APE's term registry: block, prompt, prompt template, persona, persona syntax, persona block, persona carrier, each defined once. Named by `../DESIGN.md`'s READ ORDER.
 - `the-prompt.md` — §1's code line by line: the blocks, the engine, the persona, the generators, the package's names.
 - `the-chains.md` — §2's code line by line: the chain blocks, the shape check, the two gates.
 - `the-skill-writer.md` — §3's code line by line: the one writer of `SKILL.md`, and meta-APE.
