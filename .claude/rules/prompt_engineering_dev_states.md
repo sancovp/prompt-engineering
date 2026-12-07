@@ -21,8 +21,8 @@ default branch) → PUBLISHED (its public repository and PyPI hold it).
 | version | BUILT | MERGED | PUBLISHED |
 |---|:-:|:-:|:-:|
 | 0.2.0 — the package as it stood in its standalone repository — `../../CHANGELOG.md` | ● | ● | ● |
-| 0.2.1 — frontmatter values written as YAML reads them; the fold — `../../DESIGN.md` §3 | ● | | |
-| 0.2.2 — the tests collected by pytest, the version read from the build file, the stamped skill written by the one writer — `../../DESIGN.md` §4 | ● | ● | |
+| 0.2.1 — frontmatter values written as YAML reads them; the fold — `../../DESIGN.md` §3 | ● | ● | ● |
+| 0.2.2 — the tests collected by pytest, the version read from the build file, the stamped skill written by the one writer — `../../DESIGN.md` §4 | ● | ● | ● |
 | 0.2.3 — the stamped skill's folder its name's slug, as its frontmatter name is (the review of pull request 3011) — `../../DESIGN.md` §4 | | | |
 
 ## THE FOLD
