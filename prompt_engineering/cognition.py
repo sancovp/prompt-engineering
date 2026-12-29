@@ -68,11 +68,14 @@ def validate_chain(text: str, *, vocab: Optional[List[str]] = None,
     return (not errors), errors
 
 
-def cor_skeleton(moves: List[str], cues: Optional[dict] = None) -> str:
+def cor_skeleton(moves: List[str], cues: Optional[Union[dict, list]] = None) -> str:
     """The CoR fill-in paragraph skeleton: `[move: …cue…] → …` (one clause per move). `cues` maps a move
-    name to its cue phrase (defaults to the move name)."""
-    cue_for = cues or {}
-    return " → ".join(f"[{m}: …{cue_for.get(m, m)}…]" for m in moves)
+    name to its cue phrase, or lists one per move by place; a move with none shows its name."""
+    if isinstance(cues, list):
+        by_place = cues + [None] * (len(moves) - len(cues))
+    else:
+        by_place = [(cues or {}).get(m) for m in moves]
+    return " → ".join(f"[{m}: …{m if c is None else c}…]" for m, c in zip(moves, by_place))
 
 
 # ── the chain blocks (RenderablePiece subclasses) ──────────────────────────────────────────────────
@@ -117,23 +120,20 @@ class ChainOfReasoning(RenderablePiece):
         if not moves:
             raise ValueError(f"chain of reasoning {name!r} needs at least one move")
         names = [m for m, _ in moves]
-        cues = {m: list(c) for m, c in moves if c}
+        # a dict holds one entry a name, so moves sharing one keep their cues by place
+        cues = ({m: list(c) for m, c in moves if c} if len(set(names)) == len(names)
+                else [list(c) for _, c in moves] if any(c for _, c in moves) else None)
         return cls(name=name, foci=names[:-1], held=names[-1], decision=decision, cues=cues or None, blurb=blurb)
 
     def moves(self) -> List[Tuple[str, Tuple[str, ...]]]:
         """Every move with its cue phrases, in order, the held convergence last."""
         names = list(self.foci) + [self.held]
-        if isinstance(self.cues, dict):
-            got = self.cues
-        elif isinstance(self.cues, list):
-            got = dict(zip(names, self.cues))
+        if isinstance(self.cues, list):
+            by_place = self.cues + [None] * (len(names) - len(self.cues))
         else:
-            got = {}
-        out = []
-        for n in names:
-            c = got.get(n)
-            out.append((n, tuple(c) if isinstance(c, (list, tuple)) else ((c,) if c else ())))
-        return out
+            by_place = [(self.cues or {}).get(n) for n in names]
+        return [(n, tuple(c) if isinstance(c, (list, tuple)) else ((c,) if c else ()))
+                for n, c in zip(names, by_place)]
 
     def inner_chain(self) -> AttentionChain:
         return AttentionChain(foci=self.foci, held=self.held)
@@ -148,7 +148,7 @@ class ChainOfReasoning(RenderablePiece):
                                  + Fenced(content=chain_notation(self.foci, self.held), lang="rune").render()
                                  + "\nWork the moves in order; converge on: " + converge + ".")))
         if self.cues:
-            first = {m: c[0] for m, c in self.moves() if c}
+            first = [c[0] if c else None for _, c in self.moves()]
             pieces.append(Text(text="## Say it like this (fill in each cue)\n" + cor_skeleton(moves, first)))
             pieces.append(Text(text=(f"Say ONE paragraph that, in order, works {len(self.foci)} moves "
                                      f"({', '.join(self.foci)}) and converges on {self.held}; "

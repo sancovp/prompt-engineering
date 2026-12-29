@@ -7,7 +7,13 @@ prompt: a deterministic prompt builder. Read this page whole; before any term of
 `design/terms.md` (block, prompt, prompt template, persona, persona syntax, persona language, persona block, persona carrier). Each section's code, line
 by line, is the page its last line links. A change follows §4. It has no child design.
 
+- for what an id on the board names → the id registry, `design/ids.md`
+
 ARCHIVE AND PROGRAM FOLDERS: `examples` · `prompt_engineering/templates`
+
+PROGRAM TEXT: `SKILL.md` — the skill the package ships · `README.md` — what a stranger reads first, on GitHub and on PyPI (§0)
+
+OUTPUTS OF USE: `workspace`
 
 ## §0 What it is
 
@@ -23,7 +29,8 @@ is fixed here first. It is configurable: it names no person, machine or path.
 The model using it decides what blocks to write; APE guarantees how they render: each block's `render` is a pure
 function of its typed fields, and a stack joins the rendered pieces in order with a separator, so an agent can rely on
 it to make the same prompt on every run. `SKILL.md` at the root is the package's own skill, through which an agent
-uses it, and its PyPI readme, as the build file names it; it says nothing the design does not.
+uses it. `README.md` is for a person who has never heard of it: what it is, how it is had, two small examples with what they
+print, and what isn't there yet; the build file names it as the PyPI readme. Neither says anything the design does not.
 
 **Its place in the build chain.** `pydantic-stack-core` is the whole layer beneath it, and nothing else is: APE adds
 no block base of its own. Above it, in this order, each importing the one below and never the reverse: ChainCompiler's
@@ -68,6 +75,8 @@ agent's context is a [persona carrier](design/terms.md#persona-carrier), an obje
 rule file, an agent file, a system-prompt field, a hook's injection, a skill. The best carrier is the instruction file
 at the level a framework loads first — Claude Code's `CLAUDE.md` or its equal in another framework; where a framework
 gives runtime access, the persona is coded into its system prompt and its conversation, set before the agent starts.
+The chains of a persona steer the agent only when they are in its context before it thinks, and a model does not
+reliably open a skill before thinking, so a skill alone is never the only carrier of an agent's persona.
 The skills, rules and tools an agent carries are parts of the agent, not of its persona (the PAIA builder's registry,
 `../../application/paia-builder/design/terms.md`, the parts of an agent). An agent can carry several personas, and
 activating one is the same agent switching modes, never a subagent started (the PAIA builder's types page, P4). The
@@ -140,7 +149,7 @@ wants a chain judged.
   named with its gate — the rune chain's built in, written on `parse_chain`, a caller's registered under a name no other holds — so a body in a
   registered language grades a chain and is gated (a rune body only when it parses as a chain), a body in an
   unregistered language grades prose, and a chain that drifts out of its language melts (§1). ChainCompiler's personacc
-  holds the same registry today and moves down onto this one. A persona's `check` gates its kinded blocks and its
+  registers its languages here and gates through this registry, holding none of its own. A persona's `check` gates its kinded blocks and its
   chain sections in its language, naming what melts and what is prose, and refuses a block in a language
   registered nowhere.
 
@@ -151,7 +160,8 @@ The code of this section, line by line: [design/the-chains.md](design/the-chains
 - `prompt_engineering/skillpack.py` — the one place a skill folder's `SKILL.md` is written (`skill_markdown`,
   `write_skill`), shared by every ChainCompiler compiler and by APE's own stamped skills; a skill's folder and its
   frontmatter `name` are its given name's slug; `cohere_skills` places skills as a coordinate-addressed
-  tree through `skilltree`. Every frontmatter value is written so a YAML reader gets the same string back
+  tree through `skilltree`. A page that stands there and says anything else is refused, named, and stays as it is: a skill of that
+  name may be a person's own. Every frontmatter value is written so a YAML reader gets the same string back
   (`yaml_scalar`): plain when a plain value is safe, double-quoted otherwise with every character YAML would refuse or fold written as its escape, so a description may
   hold a colon and a space, a hash, a leading bracket, a tab, a line break or a control character.
 - `prompt_engineering/meta_ape.py` — meta-APE: the functions APE is built with — compose a prompt, make a persona,
@@ -165,17 +175,16 @@ The code of this section, line by line: [design/the-skill-writer.md](design/the-
 - `test_prompt_engine.py` · `test_persona.py` · `test_persona_syntax.py` · `test_cognition.py` · `test_gate.py` ·
   `test_capstone.py` · `test_skillpack.py` — one test file per module group, run with `python3 -m pytest`; each also runs as a script.
 - `scripts/make_prompt.py` · `scripts/make_persona.py` — render a block, a template or a persona from the command
-  line. `scripts/new_template_skill.py` — stamps a new prompt-template skill.
+  line. `scripts/new_template_skill.py` — stamps a new prompt-template skill; it writes only over what an
+  earlier stamp wrote and nobody changed since, which it knows by the record it leaves in the skill's folder. ChainCompiler, which
+  stands on this package, holds the same rule for everything above it (`chaincompiler.standing`).
 - `pyproject.toml` — the package's name, version and dependencies.
-- **The next version, 0.2.2,** holds: every test file's checks are test functions pytest collects, each file still running all of them as a script; `__version__` is the build file's version; and
+- **Version 0.2.2** holds: every test file's checks are test functions pytest collects, each file still running all of them as a script; `__version__` is the build file's version; and
   `scripts/new_template_skill.py` writes its `SKILL.md` through `skillpack`'s writer, `skill_markdown`, so its frontmatter reads
   back as written; and `test_gate.py` names `rulecatcher` the dependency it is. Its proof: `pytest` collects every check of the six files and passes, each file run as a script
   passes, `prompt_engineering.__version__` equals the build file's, and a template stamped under a name holding
   `": "` gives a `SKILL.md` YAML reads back.
-- **The version after it, 0.2.3,** holds: `scripts/new_template_skill.py` names the stamped skill's folder by its
-  name's slug, as `skillpack.write_skill` names a skill's folder, so the folder and the frontmatter `name` agree (§3).
-  Its proof: a template stamped as `My Reviewer` makes the folder `my-reviewer` holding `name: my-reviewer`.
-- **The version after it, 0.3.0,** holds the persona's one template and its syntax (§1): the `Persona` block and the
+- **Version 0.3.0** holds the persona's one template and its syntax (§1): the `Persona` block and the
   registered persona syntaxes, `make_persona` and `persona_generator` filling the one block through the syntaxes named
   after them, the instruction that switches modes rendered in every persona, and the chain of reasoning titled as a
   chain of reasoning; and, read against ChainCompiler, the syntax at its two grains (§1): the persona's language with
@@ -186,9 +195,31 @@ The code of this section, line by line: [design/the-skill-writer.md](design/the-
   blocks of kinds the syntax never named render and read back; every call of `make_persona` and `persona_generator`
   that cave-teams, dogworld, OnionMorph and SOMA's example make still runs; ChainCompiler's suite passes; and the same
   spec gives the same text on every run.
+- **Version 0.3.1** holds the stamped skill that stands by itself, from `scripts/new_template_skill.py`. A name is text:
+  the skill's folder, its template's folder and every call in it use the name's slug, so whatever characters the name
+  holds the skill is one folder, named as its frontmatter is, and writes nothing outside it. It renders its template
+  from its own `templates/` folder, by its own script and by the call its `SKILL.md` teaches. Every block is read and
+  rendered before anything is written, so a stamp that is refused changes nothing: a block that is missing or does not
+  render, two block files of one name, a folder already holding another skill; the same name stamped again renews its
+  skill. And a skill's `name` that YAML would read as a number, a date or a truth value is written quoted (§3). Its
+  proof: skills stamped under names holding quotes, a line break, a path, backticks, no Latin letter, a number and a
+  date each run alone and give the template's prompt; each refusal leaves every file as it was; ChainCompiler's suite
+  passes.
+- **Version 0.3.2** holds the chain of reasoning whose moves keep their own cues when two share a name: cues are read by
+  a move's place wherever they are given in order, and by its name only where they are given by name. Its proof: a chain
+  with one name twice, built both ways, gives each move its own cues and renders each in its place.
 - A change is made in a worktree, its version raised in `pyproject.toml`, its entry written in `CHANGELOG.md`, its
   tests and ChainCompiler's suite run against it, then merged; the monorepo's publisher mirrors this folder to its
   public repository and uploads the new version to PyPI.
+- **Version 0.4.1** holds a persona and a gate that lose nothing without a word. Every part of an `Identity` (name, role,
+  mission, voice, further fields) is rendered by each of the three makers' syntaxes; `make_persona`'s `reasoning` takes
+  the whole chain of reasoning, its blurb with it, and needs no decision, the held move standing for it (§2). The
+  one-call gate refuses an empty text, and takes no `vocab` it does not check. `check` gives no melt for a chain that a
+  block of APE's own wrote, whatever spacing a focus holds. The package's docstrings and `SKILL.md` say what the code
+  beside them does: no account of what a module replaced or where it moved from, meta-APE described as text written with
+  APE's writer (§5), and the templates' paths written from the package's folder. Its proof: one spec holding every
+  identity part rendered by each syntax with every part in the text; a persona made from a chain with a blurb and no
+  decision; an empty text refused; a chain with a focus of two spaces checked clean; each failing on the code before it.
 
 The code of this section, line by line: [design/the-tests-and-scripts.md](design/the-tests-and-scripts.md).
 

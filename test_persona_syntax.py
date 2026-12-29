@@ -314,6 +314,15 @@ def main():
     assert "[Diff: …the diff shows…]" in rendered
     old = ChainOfReasoning(name="Old", foci=["A"], held="B", decision="d", cues=["a cue", "b cue"]).render()
     assert "[A: …a cue…] → [B: …b cue…]" in old and "converge on: d." in old
+    # two moves of one name: each keeps its own cues, however they are given
+    twice = [("Look", ("first look",)), ("Weigh", ()), ("Look", ("second look", "again")), ("Say", ("so",))]
+    for same in (ChainOfReasoning.from_moves("Twice", twice),
+                 ChainOfReasoning(name="Twice", foci=["Look", "Weigh", "Look"], held="Say",
+                                  cues=[["first look"], None, ["second look", "again"], "so"])):
+        assert same.moves() == twice, same.moves()
+        assert "[Look: …first look…] → [Weigh: …Weigh…] → [Look: …second look…] → [Say: …so…]" in same.render()
+    short = ChainOfReasoning(name="Short", foci=["A", "B"], held="C", cues=["a cue"])
+    assert short.moves() == [("A", ("a cue",)), ("B", ()), ("C", ())]
     refused(lambda: ChainOfReasoning.from_moves("Empty", []))
     print("  chains      the one chain of reasoning: several cues per move, a blurb, the old forms kept ✓")
 

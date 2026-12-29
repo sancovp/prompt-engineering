@@ -100,7 +100,7 @@ a cohered tree. It imports the package and `pydantic_stack_core`, and `skilltree
 | 72-76 | `test_main` | pytest's entry: every check of `main` run as one test | pytest | `main` |
 | 77-78 | the entry | `main` run when the file is run | running the file | `main` |
 
-## `test_persona_syntax.py` — 329 lines
+## `test_persona_syntax.py` — 338 lines
 
 Proves the persona's one template and its syntaxes (§1, version 0.3.0): a syntax declared only in the test renders in
 its shape and reads back; every shipped syntax renders, reads back and is made again from its own spec as data; the
@@ -137,18 +137,19 @@ other than two are refused; the one chain of reasoning holds several cue phrases
 | 253-267 | `main`, the rune language | a clean chain graded a chain and passing; prose graded prose; prose hidden between foci melting; an unregistered language graded prose and refused by the gate; a persona's `check` naming the one block that drifts and the one written in prose | running the file | `list_languages`, `grade`, `gate_body`, `MakePersonaSyntax.check` |
 | 268-283 | `main`, a declared language | a `kv` language registered with its gate and a syntax written in it, its legend in a section of its own; the legend rendered, and the one block that drifts melting | running the file | `register_language`, `register_syntax`, `Legend`, `Persona.check` |
 | 284-304 | `main`, the language and marker refusals | a syntax in a language registered nowhere, one with three markers, a language name registered already (the test's own, `rune`, and `rune` with spaces around it), and a block in a language registered nowhere, refused | running the file | `register_syntax` |
-| 305-319 | `main`, the chain of reasoning | one built from moves with several cue phrases each and a blurb: its foci, held move, moves and render; the older list of cues and a named decision still rendered as before; no moves refused | running the file | `ChainOfReasoning.from_moves`, `ChainOfReasoning` |
-| 320-322 | `main`, the ending | the pass line | running the file | — |
-| 323-327 | `test_main` | pytest's entry: every check of `main` run as one test | pytest | `main` |
-| 328-329 | the entry | `main` run when the file is run | running the file | `main` |
+| 305-328 | `main`, the chain of reasoning | one built from moves with several cue phrases each and a blurb: its foci, held move, moves and render; the older list of cues and a named decision still rendered as before; two moves of one name, given as pairs and as an aligned list, each keeping its own cues; a list shorter than the moves; no moves refused | running the file | `ChainOfReasoning.from_moves`, `ChainOfReasoning` |
+| 329-331 | `main`, the ending | the pass line | running the file | — |
+| 332-336 | `test_main` | pytest's entry: every check of `main` run as one test | pytest | `main` |
+| 337-338 | the entry | `main` run when the file is run | running the file | `main` |
 
-## `test_skillpack.py` — 108 lines
+## `test_skillpack.py` — 303 lines
 
 Proves the skill writer: a plain write touches no tree, a coordinate write and one cohering place two skills at child
 coordinates, every frontmatter value — hard cases and ten thousand random strings — reads back from YAML as itself, the
-package states its build file's version, and a template stamped as a skill under a name holding a colon and a space
-gives a frontmatter YAML reads back. It imports the package, and `skilltree`, `yaml`, `re` and
-`scripts/new_template_skill.py` inside its tests.
+package states its build file's version, a template stamped as a skill under a name holding a colon and a space
+gives a frontmatter YAML reads back, a stamped skill stands by itself whatever its name holds, a refused stamp changes
+nothing, and no writer here writes over a page or a file that is somebody's own. It imports the package, and `skilltree`, `yaml`, `re`, `json`, `os`, `shutil`, `subprocess` and `scripts/new_template_skill.py` inside its
+tests.
 
 | lines | what it is | what it does | what calls it | what it calls |
 |---|---|---|---|---|
@@ -159,7 +160,15 @@ gives a frontmatter YAML reads back. It imports the package, and `skilltree`, `y
 | 61-75 | `test_frontmatter_reads_back_for_random_strings` | ten thousand random strings, each read back as itself | pytest, running the file | `yaml_scalar`, `yaml.safe_load` |
 | 76-85 | `test_version_is_the_build_files` | the package's `__version__` equals the `version` its `pyproject.toml` states | pytest, running the file | `prompt_engineering.__version__`, `re` |
 | 86-100 | `test_stamped_skill_frontmatter_reads_back` | the `persona` template stamped as `review: strict`; its `SKILL.md`'s name, description and `when_to_use` read back from YAML | pytest, running the file | `scaffold_skill`, `yaml.safe_load` |
-| 101-108 | the entry | all six tests run when the file is run | running the file | the six tests |
+| 101-114 | `_runs_alone` | what a stamped skill prints by itself: its own script and the block its `SKILL.md` teaches, each run in a process of its own from the skill's folder, the two the same | the two tests below | `subprocess.run` |
+| 115-135 | `test_stamped_skill_stands_by_itself` | `My Reviewer` makes the folder `my-reviewer`; then names holding quotes, a line break, an absolute path, `../`, backticks and braces, Chinese, numbers, a date and a truth word: each makes one folder, named as its frontmatter reads back from YAML, nothing outside it, and the skill gives the template's prompt alone | pytest, running the file | `scaffold_skill`, `_runs_alone`, `render_template`, `yaml.safe_load` |
+| 136-175 | `test_a_refused_stamp_changes_nothing` | a missing block, two of one file name, one named `template.json`, one of no known type, one that is not JSON, a template not there, no source, and a folder holding another skill, stamped or written by hand: each refused with every file as it was; the same name stamped again renews its skill | pytest, running the file | `scaffold_skill`, `_runs_alone` |
+| 176-187 | `_held` · `_refused` | every file of a folder with what it holds; the words of a refusal, which has to come | the tests below | — |
+| 188-214 | `test_a_skill_of_a_persons_own_is_never_written_over` | in a folder with skills and a `CLAUDE.md` of somebody's own, `write_skill`, plain and with `coordinate`, and `emit_meta_ape` name the page and write nothing; it is written once theirs is moved away, and the same page again passes; a link in the page's place is not followed | pytest, running the file | `write_skill`, `emit_meta_ape` |
+| 215-234 | `test_the_meta_ape_set_takes_no_skill_of_a_persons_along` | the set placed as a tree is refused where any skill or a tree stands, or a project in the folder has skills of its own, all as it was; without a tree it goes in beside them; a folder with no skills takes it | pytest, running the file | `emit_meta_ape` |
+| 235-267 | `test_a_stamp_never_writes_over_a_persons_file_or_change` | a file of somebody's own at each kind of path a stamp writes, and a line added to a stamped file: refused, named, all as it was; an untouched skill is renewed and a letter in it stays | pytest, running the file | `scaffold_skill`, `_runs_alone` |
+| 268-289 | `test_the_pages_line_keeps_a_skill_that_is_there` | the `README.md`'s lines that fetch the skill, run by `sh`, `bash` and `zsh` in a home of their own with a stand-in for `curl`: fetched where there is none, left where there is one | pytest, running the file | `subprocess.run` |
+| 290-303 | the entry | all twelve tests run when the file is run | running the file | the twelve tests |
 
 ## `scripts/make_prompt.py` — 40 lines
 
@@ -184,20 +193,23 @@ Renders a persona from a spec file on the command line. It imports `persona.py` 
 | 12-19 | `main` | one spec path, its persona printed; a usage line and exit 2 otherwise | running the file | `make_persona_file` |
 | 20-22 | the entry | `main` run when the file is run | — | `main` |
 
-## `scripts/new_template_skill.py` — 103 lines
+## `scripts/new_template_skill.py` — 159 lines
 
 Stamps a stored prompt template, or a set of block files, as a skill folder of its own: the engine copied into its
 `lib/`, its template, a `SKILL.md` written by APE's one writer, and a script that renders it. It reads `blocks.py`,
-`prompt_engine.py` and the templates from the package folder and imports `skillpack.py` from it;
+`prompt_engine.py` and the templates from the package folder and imports `prompt_engine.py` and `skillpack.py` from it;
 `test_prompt_engine.py` and `test_skillpack.py` call `scaffold_skill`.
 
 | lines | what it is | what it does | what calls it | what it calls |
 |---|---|---|---|---|
-| 1-13 | the docstring | its two uses | — | — |
-| 14-25 | the imports, the paths and the writer | `argparse`, `json`, `shutil`, `sys`; the package folder and its templates; the package folder put first on the path and `skill_markdown` imported from it | — | `skillpack.py` |
-| 26-29 | `DESCRIPTION` · `WHEN_TO_USE` | the stamped skill's description and when to use it, its name filled in | `scaffold_skill` | — |
-| 30-47 | `SKILL_BODY` | the stamped skill's `SKILL.md` body, its name filled in | `scaffold_skill` | — |
-| 48-56 | `MAKE_PROMPT` | the stamped skill's script, which renders its template | `scaffold_skill` | — |
-| 57-89 | `scaffold_skill` | makes the skill's `lib/`, `templates/<name>/` and `scripts/`; copies `blocks.py` and `prompt_engine.py` into `lib/`; copies a stored template's blocks, or the block files given; writes the template's manifest, the `SKILL.md` through `skill_markdown` with `when_to_use` an extra field, and the script; refuses with neither source | `main`, `test_prompt_engine.py`, `test_skillpack.py` | `shutil.copy`, `skill_markdown`, `SKILL_BODY`, `MAKE_PROMPT` |
-| 90-101 | `main` | `--name`, `--out`, and one of `--from-template` or `--blocks` | running the file | `scaffold_skill` |
-| 102-103 | the entry | `main` run when the file is run | — | `main` |
+| 1-13 | the docstring | its two uses; the name is text, every path and call its slug | — | — |
+| 14-27 | the imports, the paths and the writer | `argparse`, `hashlib`, `json`, `os`, `sys`; the package folder and its templates; the package folder put first on the path, and `render_file`, `skill_markdown` and `slugify` imported from it | — | `prompt_engine.py`, `skillpack.py` |
+| 28-31 | `DESCRIPTION` · `WHEN_TO_USE` | the stamped skill's description and when to use it, its name filled in | `scaffold_skill` | — |
+| 32-52 | `SKILL_BODY` | the stamped skill's `SKILL.md` body, its name and slug filled in; the block it teaches prints the prompt from the skill's own `templates/` | `scaffold_skill` | — |
+| 53-62 | `MAKE_PROMPT` | the stamped skill's script, which prints its template's prompt from the skill's own `templates/`, wherever it is run from | `scaffold_skill` | — |
+| 63-84 | `_checked_blocks` | the block files to copy, a stored template's or the ones given, each read and rendered; refuses neither source, two files of one name, one named `template.json`, and one that is missing or does not render | `scaffold_skill` | `render_file` |
+| 85-90 | `WROTE` · `_sum` | the file a stamp leaves in the skill's folder with the sum of every file it wrote, in the form ChainCompiler's writers leave theirs, and that sum | `_refuse_what_is_not_ours`, `scaffold_skill` | `hashlib` |
+| 91-111 | `_refuse_what_is_not_ours` | refuses a stamp where a file it would write stands there and is neither the same nor as the last stamp left it, each such file named | `scaffold_skill` | `_sum` |
+| 112-142 | `scaffold_skill` | checks the blocks, then refuses a folder that holds another skill or a file of somebody's own, then makes the skill's folder, named by its name's slug: `blocks.py` and `prompt_engine.py` copied into `lib/`, the blocks and the template's manifest into `templates/<slug>/`, the `SKILL.md` through `skill_markdown` with `when_to_use` an extra field, the script, and the record of them all | `main`, `test_prompt_engine.py`, `test_skillpack.py` | `_checked_blocks`, `_refuse_what_is_not_ours`, `slugify`, `skill_markdown`, `SKILL_BODY`, `MAKE_PROMPT` |
+| 143-156 | `main` | `--name`, `--out`, and one of `--from-template` or `--blocks`; a refusal printed as one line, exit 2 | running the file | `scaffold_skill` |
+| 157-159 | the entry | `main` run when the file is run | — | `main` |

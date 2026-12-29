@@ -28,7 +28,7 @@ There is **no baked-in structure and no "levels."** You bring your own via block
 ## Use it (the package `prompt_engineering`)
 
 ```python
-# pip install -e .   (deps: pydantic-stack-core, rulecatcher, agent-skilltree)
+# pip install agent-prompt-engineering   (it brings pydantic-stack-core, rulecatcher and agent-skilltree)
 from prompt_engineering import Role, BulletList, render_prompt, render, render_template, list_templates
 
 # 1) compose blocks (RenderablePieces) into one prompt — a MetaStack

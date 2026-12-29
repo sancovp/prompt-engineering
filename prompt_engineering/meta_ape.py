@@ -15,14 +15,15 @@ appends the *CC forge/package capabilities to APE_CAPABILITIES (they live above 
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
 try:
-    from .skillpack import write_skill, cohere_skills
+    from .skillpack import _page, cohere_skills, refuse_other_pages, skill_markdown, write_skill
 except ImportError:  # standalone
-    from skillpack import write_skill, cohere_skills
+    from skillpack import _page, cohere_skills, refuse_other_pages, skill_markdown, write_skill
 
 
 @dataclass
@@ -101,9 +102,23 @@ def emit_meta_ape(out_dir: str | Path, caps: Optional[List[Capability]] = None, 
     coordinate-addressed skilltree nodes and cohered once. Returns {skills:[paths], cohere: report|None}.
 
     Pass `caps` to extend the catalog (e.g. `APE_CAPABILITIES + CC_CAPABILITIES` from the chaincompiler
-    plugin, so the meta-APE skill set spans APE + the *CC).
+    plugin, so the meta-APE skill set spans APE + the *CC). Where one of the pages stands there and says anything else, all are
+    refused before the first is written. Placing the set as a tree takes every skill of the folder into it, moved and renamed, so with
+    `coordinate` a folder that holds a skill or a tree already is refused as well, and one with a project in it that has skills of
+    its own: skilltree takes such a subfolder for a part of the tree.
     """
     catalog = APE_CAPABILITIES if caps is None else caps
+    refuse_other_pages({_page(c.name, out_dir, coordinate): skill_markdown(c.name, c.description, c.body) for c in catalog})
+    if coordinate:
+        skills = Path(out_dir) / ".claude" / "skills"
+        held = sorted(str(p) for p in skills.iterdir() if p.name != ".DS_Store") if skills.is_dir() else []
+        held += [str(p) for p in [Path(out_dir) / "skilltree.json", Path(out_dir) / ".emit-journal.json"] if os.path.lexists(p)]
+        held += sorted(str(p / ".claude" / "skills") for p in (Path(out_dir).iterdir() if Path(out_dir).is_dir() else [])
+                       if os.path.isdir(p / ".claude" / "skills"))
+        if held:
+            raise FileExistsError(f"{', '.join(held[:6])}{f' and {len(held) - 6} more' if len(held) > 6 else ''}: there already, and "
+                                  f"placing these as a tree would move and rename the skills there, so nothing was written. Name "
+                                  f"another folder, or take coordinate=False, which moves nothing")
     paths = [write_skill(c.name, c.description, c.body, out_dir=out_dir, coordinate=coordinate)
              for c in catalog]
     report = cohere_skills(out_dir) if coordinate else None
